@@ -15,6 +15,9 @@ import { useCustomTechniques } from './hooks/useCustomTechniques'
 import { useCampaigns } from './hooks/useCampaigns'
 import KeyboardShortcutHelp from './components/shortcuts/KeyboardShortcutHelp'
 import { CampaignManager } from './components/campaign/CampaignManager'
+import { LibraryView } from './components/library/LibraryView'
+import { CampaignPlannerModal } from './components/library/CampaignPlannerModal'
+import type { LibraryPhish } from './types/library'
 import { CampaignEditor } from './components/campaign/CampaignEditor'
 import { CampaignCarouselModal } from './components/campaign/CampaignCarouselModal'
 import PhishImportModal from './components/import/PhishImportModal'
@@ -51,7 +54,7 @@ const SHOW_TAGS_KEY = 'phishmonger-show-tags'
 const SHOW_BADGE_KEY = 'phishmonger-show-badge'
 const ASPECT_RATIO_KEY = 'phishmonger-aspect-ratio'
 
-type WorkspaceView = 'editor' | 'slide' | 'campaigns'
+type WorkspaceView = 'editor' | 'slide' | 'campaigns' | 'library'
 
 function readCreatedAt(value: unknown): number {
   if (value && typeof value === 'object' && 'createdAt' in value && typeof value.createdAt === 'string') {
@@ -139,6 +142,7 @@ function App() {
   const [showTechniqueLibrary, setShowTechniqueLibrary] = useState(false)
   const [showPhishImportModal, setShowPhishImportModal] = useState(false)
   const [showCampaignImportModal, setShowCampaignImportModal] = useState(false)
+  const [showPlannerModal, setShowPlannerModal] = useState(false)
 
 
   /* ---- persistence ---- */
@@ -292,6 +296,18 @@ function App() {
     setView('campaigns')
   }
 
+  const handleUseLibraryPhish = (phish: LibraryPhish) => {
+    setHtmlSource(phish.htmlSource)
+    setAnnotations(phish.annotations)
+    setScoring(phish.scoring)
+    setMetadata({ ...phish.metadata, createdAt: phish.metadata.createdAt || new Date().toISOString() })
+    setInputMode(phish.inputMode)
+    setSelectedLureId(null)
+    setEditingCampaignPhish(undefined)
+    localStorage.setItem('phishmonger-phish-id', phish.id)
+    setView('editor')
+  }
+
   const handleNewPhish = () => {
     setHtmlSource('<p>Start typing your phishing email here...</p>')
     setAnnotations({})
@@ -395,6 +411,12 @@ function App() {
             aria-pressed={view === 'campaigns'}
             onClick={() => setView('campaigns')}
           >Campaigns</button>
+          <button
+            type="button"
+            className={view === 'library' ? 'active' : ''}
+            aria-pressed={view === 'library'}
+            onClick={() => setView('library')}
+          >Library</button>
         </nav>
         <div className="appbar-right">
           {editingCampaignPhish && (
@@ -539,6 +561,15 @@ function App() {
         )}
       </section>
 
+      <section id="view-library" className={`view ${view === 'library' ? 'active' : ''}`}>
+        {view === 'library' && (
+          <LibraryView
+            onUsePhish={handleUseLibraryPhish}
+            onPlanCampaign={() => setShowPlannerModal(true)}
+          />
+        )}
+      </section>
+
       <section id="view-campaigns" className={`view ${view === 'campaigns' ? 'active' : ''}`}>
         <CampaignManager
           onEditCampaign={handleEditCampaign}
@@ -585,6 +616,16 @@ function App() {
           isOpen={showPhishImportModal}
           onClose={() => setShowPhishImportModal(false)}
           onImport={handlePhishImport}
+        />
+      )}
+      {showPlannerModal && (
+        <CampaignPlannerModal
+          isOpen={showPlannerModal}
+          onClose={() => setShowPlannerModal(false)}
+          onImport={async (campaignData) => {
+            await addCampaign(campaignData)
+            setView('campaigns')
+          }}
         />
       )}
       {showCampaignImportModal && (

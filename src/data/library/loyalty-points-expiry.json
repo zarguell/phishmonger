@@ -1,0 +1,38 @@
+{
+  "id": "lib-loyalty-points-expiry",
+  "metadata": {
+    "title": "Your Rewards Points Expire in 3 Days",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "verdana"
+  },
+  "htmlSource": "<div>\n  <div style='background:#003b6f;color:#ffffff;padding:16px;border-radius:6px;text-align:center;'>\n    <div style='font-size:12px;letter-spacing:2px;opacity:.8;'>REWARDS PROGRAM</div>\n    <div style='font-size:34px;font-weight:700;margin:6px 0;'>12,480</div>\n    <div style='font-size:13px;'>points available</div>\n  </div>\n  <p style='margin-top:16px;'>Hi Customer,</p>\n  <p>You have <span data-lure-id='lure-1' class='lure-mark'>unredeemed points expiring in 3 days</span>. Redeem them for travel, gift cards, or merchandise.</p>\n  <p><span data-lure-id='lure-2' class='lure-mark'>Redeem now →</span></p>\n  <p style='font-size:11px;color:#888888;'>You are receiving this because you are a valued member. Unsubscribe.</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Expiring Value",
+      "explanation": "A specific balance and a countdown turn idle curiosity into urgency. The rewards program should already be in your app, not behind an emailed link.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Generic Greeting",
+      "explanation": "'Hi Customer' means nobody actually knows who you are. A real loyalty program addresses you by name and shows the balance in your account.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 6,
+    "languageCues": 3,
+    "premiseAlignment": 2
+  },
+  "inputMode": "html",
+  "tags": ["retail", "loyalty", "urgency", "consumer"],
+  "license": "MIT"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "lib-teams-voicemail-notice",
+  "metadata": {
+    "title": "New Voicemail from External Caller",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>You have <span data-lure-id='lure-1' class='lure-mark'>a new voicemail</span> from an external caller.</p>\n  <table style='width:100%;border:1px solid #dcdcdc;border-radius:8px;border-collapse:separate;margin:14px 0;'><tr><td style='padding:14px;'>\n    <strong>Unknown caller</strong><br>\n    <span style='color:#666666;font-size:13px;'>Today, 9:42 AM · 0:37</span><br>\n    <span data-lure-id='lure-2' class='lure-mark' style='display:inline-block;margin-top:10px;padding:8px 16px;background:#5b5fc7;color:#ffffff;border-radius:4px;'>Play message</span>\n  </td></tr></table>\n  <p style='font-size:11px;color:#888888;'>Microsoft Teams · Notification</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1036.005",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Manufactured Curiosity",
+      "explanation": "An unnamed caller and a missing subject make you want to listen. Attackers leave the details vague so you fill the gap yourself.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Fake Play Button",
+      "explanation": "Real voicemail plays inside Teams or your phone system. A button inside an email body is a delivery mechanism, not a player.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 3,
+    "languageCues": 1,
+    "premiseAlignment": 3
+  },
+  "inputMode": "richtext",
+  "tags": ["cloud", "service-impersonation", "fear"],
+  "license": "MIT"
+}

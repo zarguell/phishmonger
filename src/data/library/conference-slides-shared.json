@@ -1,0 +1,29 @@
+{
+  "id": "lib-conference-slides-shared",
+  "metadata": {
+    "title": "Slides from your conference talk",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "verdana"
+  },
+  "htmlSource": "<div>\n  <p>Hey,</p>\n  <p>Great talk at SecureWorld last week. A few of us want to reuse your threat-model slide in an internal deck — is that OK?</p>\n  <p>I put the <span data-lure-id='lure-1' class='lure-mark'>working copy in a shared folder</span> if you want to add anything.</p>\n  <p>Cheers,<br>Priya Raman<br>Security Engineering</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.003",
+      "persuasionPrincipleId": "CIAL-05",
+      "title": "Collaboration Invitation",
+      "explanation": "Shared-folder invitations exploit a natural willingness to help colleagues. Confirm the sharer in chat before opening an unfamiliar drive link.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 1,
+    "languageCues": 0,
+    "premiseAlignment": 4
+  },
+  "inputMode": "richtext",
+  "tags": ["cloud", "colleague", "collaboration"],
+  "license": "MIT"
+}

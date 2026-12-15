@@ -1,0 +1,34 @@
+{
+  "id": "lib-invoice-refund",
+  "metadata": {
+    "title": "Invoice Refund Available",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "georgia"
+  },
+  "htmlSource": "<div>\n  <p>Dear Customer,</p>\n  <p>\n    We overcharged you on your recent purchase. We've processed a\n    <span data-lure-id=\"lure-1\" class=\"lure-mark\">refund of $247.50</span>\n    to your account.\n  </p>\n  <p>\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">Click here to claim your refund</span>\n    within 48 hours or it will be cancelled.\n  </p>\n  <p>Accounting Department</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-05",
+      "title": "Fake Reciprocity",
+      "explanation": "Creates a sense of obligation through a 'favor' — the refund. Unexpected money is a classic hook for credential theft.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Urgency + Curiosity",
+      "explanation": "Combines time pressure (48 hours) with the promise of free money. This creates emotional urgency and bypasses careful review.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 3, "languageCues": 1, "premiseAlignment": 4 },
+  "inputMode": "richtext",
+  "tags": ["refund", "finance", "reciprocity"],
+  "license": "MIT"
+}

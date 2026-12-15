@@ -1,0 +1,29 @@
+{
+  "id": "lib-compliance-audit-memo",
+  "metadata": {
+    "title": "Memo: Q1 access review evidence required",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "times"
+  },
+  "htmlSource": "<div>\n  <p style='text-align:center;letter-spacing:1px;font-size:12px;color:#555555;'>INTERNAL MEMORANDUM</p>\n  <hr style='border:none;border-top:2px solid #333333;margin:10px 0 16px;'>\n  <table style='font-size:13px;border-collapse:collapse;'>\n    <tr><td style='padding:2px 18px 2px 0;color:#666666;'>TO</td><td>All system owners</td></tr>\n    <tr><td style='padding:2px 18px 2px 0;color:#666666;'>FROM</td><td>Internal Audit</td></tr>\n    <tr><td style='padding:2px 18px 2px 0;color:#666666;'>RE</td><td>Q1 access review — evidence collection</td></tr>\n  </table>\n  <p style='margin-top:16px;'>The external auditor has requested evidence of quarterly access reviews. Owners must upload the signed review evidence to the audit share by 20 December.</p>\n  <p>Upload link: <span data-lure-id='lure-1' class='lure-mark'>audit-reviews.sharepoint-secure.com/q1</span></p>\n  <p>Reviews not received by the deadline will be raised as findings in the final report.</p>\n  <p>Internal Audit</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1036.005",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Lookalike SharePoint Host",
+      "explanation": "The domain reads as SharePoint but ends in sharepoint-secure.com. Audit findings carry authority, so people upload without checking the host.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 3,
+    "languageCues": 1,
+    "premiseAlignment": 4
+  },
+  "inputMode": "html",
+  "tags": ["compliance", "authority", "cloud", "credential-harvest"],
+  "license": "MIT"
+}

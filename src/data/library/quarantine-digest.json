@@ -1,0 +1,38 @@
+{
+  "id": "lib-quarantine-digest",
+  "metadata": {
+    "title": "Quarantined Messages Waiting for Release",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <h3 style='margin:0 0 6px;font-size:16px;'>Quarantine digest</h3>\n  <p style='margin:0 0 14px;color:#666666;font-size:13px;'>4 message(s) were held in the last 24 hours.</p>\n  <table style='width:100%;border-collapse:collapse;font-size:13px;'>\n    <tr style='background:#f2f2f2;'><th align='left' style='padding:7px;'>Subject</th><th align='left' style='padding:7px;'>Sender</th><th align='left' style='padding:7px;'>Reason</th></tr>\n    <tr><td style='padding:7px;border-bottom:1px solid #eeeeee;'>Payment confirmation</td><td style='padding:7px;border-bottom:1px solid #eeeeee;'>billing@acme-pay.net</td><td style='padding:7px;border-bottom:1px solid #eeeeee;'>Phishing</td></tr>\n    <tr><td style='padding:7px;border-bottom:1px solid #eeeeee;'><span data-lure-id='lure-1' class='lure-mark'>Your invoice is attached</span></td><td style='padding:7px;border-bottom:1px solid #eeeeee;'>ap@northwind-supply.com</td><td style='padding:7px;border-bottom:1px solid #eeeeee;'>Attachment</td></tr>\n    <tr><td style='padding:7px;border-bottom:1px solid #eeeeee;'>Timesheet reminder</td><td style='padding:7px;border-bottom:1px solid #eeeeee;'>noreply@timesheets.local</td><td style='padding:7px;border-bottom:1px solid #eeeeee;'>Bulk</td></tr>\n  </table>\n  <p style='margin-top:14px;'><span data-lure-id='lure-2' class='lure-mark' style='padding:8px 16px;background:#0f6cbd;color:#ffffff;border-radius:4px;display:inline-block;'>Release selected messages</span></p>\n  <p style='font-size:11px;color:#888888;'>Security Center · Do not reply to this message</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.001",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Spoofed Supplier Invoice",
+      "explanation": "A held invoice from a real supplier name is designed to look like a false positive. Releasing quarantine is exactly what the attacker wants.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.002",
+      "persuasionPrincipleId": "CIAL-06",
+      "title": "Release Button",
+      "explanation": "The digest format implies routine admin work. A release button that opens an external page is not part of any real quarantine console.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 3,
+    "languageCues": 1,
+    "premiseAlignment": 4
+  },
+  "inputMode": "html",
+  "tags": ["it-support", "quarantine", "attachment", "invoice"],
+  "license": "MIT"
+}

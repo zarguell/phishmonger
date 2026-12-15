@@ -1,0 +1,38 @@
+{
+  "id": "lib-it-helpdesk-callback",
+  "metadata": {
+    "title": "Helpdesk: Call Back to Confirm Ticket",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Hello,</p>\n  <p>We received a request to reset the password on your account. To confirm the request was yours, please call the service desk on <span data-lure-id='lure-1' class='lure-mark'>+1 (415) 555-0182</span> and quote ticket <strong>INC-48213</strong>.</p>\n  <p>If you did not make this request, call us anyway so we can <span data-lure-id='lure-2' class='lure-mark'>secure the account before the reset completes</span>.</p>\n  <p>Service Desk<br>Hours: 07:00–19:00</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.004",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Callback Number",
+      "explanation": "The number is supplied by the attacker, so it rings their call center, not your service desk. Always dial the number from your own directory.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1566.004",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Framed as Protection",
+      "explanation": "Warning you that the account is at risk turns a suspicious call into a favor. Voice phishing often ends with a request for an MFA code.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 2,
+    "languageCues": 1,
+    "premiseAlignment": 4
+  },
+  "inputMode": "richtext",
+  "tags": ["helpdesk", "vishing", "credentials", "it-support"],
+  "license": "MIT"
+}

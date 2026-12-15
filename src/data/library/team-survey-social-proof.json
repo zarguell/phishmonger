@@ -1,0 +1,38 @@
+{
+  "id": "lib-team-survey-social-proof",
+  "metadata": {
+    "title": "Quick poll: 14 of 16 teammates already answered",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "verdana"
+  },
+  "htmlSource": "<div>\n  <p style='font-size:15px;'>Quarterly culture pulse — 2 questions, 30 seconds</p>\n  <p style='font-size:13px;color:#555555;'><span data-lure-id='lure-1' class='lure-mark'>14 of 16 people on your team already responded.</span></p>\n  <div style='background:#f4f4f4;border-radius:5px;height:9px;margin:12px 0;'><div style='width:87%;background:#0b7a4b;height:9px;border-radius:5px;'></div></div>\n  <p style='font-size:13px;'><span data-lure-id='lure-2' class='lure-mark' style='display:inline-block;padding:8px 18px;background:#0b7a4b;color:#ffffff;border-radius:4px;'>Add my answers</span></p>\n  <p style='font-size:11px;color:#999999;'>People Ops · Results are anonymous</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-03",
+      "title": "Rallying the Team",
+      "explanation": "Showing that almost everyone else already responded makes not answering feel conspicuous. Survey invitations should come from a tool you can reach directly.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-06",
+      "title": "Low-Effort Commitment",
+      "explanation": "Two questions and thirty seconds sounds like nothing, so the sign-in step at the end gets less scrutiny than it deserves.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 3,
+    "languageCues": 1,
+    "premiseAlignment": 3
+  },
+  "inputMode": "html",
+  "tags": ["hr", "survey", "social-proof", "credentials"],
+  "license": "MIT"
+}

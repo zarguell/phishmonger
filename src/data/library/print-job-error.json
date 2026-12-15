@@ -1,0 +1,29 @@
+{
+  "id": "lib-print-job-error",
+  "metadata": {
+    "title": "Print job failed — reprint required",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "mono"
+  },
+  "htmlSource": "<div>\n  <p style='font-size:13px;'>Print server notification</p>\n  <div style='font-size:12px;background:#fafafa;border:1px dashed #cccccc;padding:10px;margin:10px 0;'>\n    job: DOC-88214<br>printer: FLOOR3-HP-01<br>status: FAILED (account balance)<br>pages: 7\n  </div>\n  <p style='font-size:13px;'>Your print account balance is insufficient. <span data-lure-id='lure-1' class='lure-mark'>Top up your print credit</span> to release the job.</p>\n  <p style='font-size:11px;color:#888888;'>Campus Print Services · Do not reply</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Tiny Payment, Big Convenience",
+      "explanation": "A few dollars of print credit feels trivial, so the card form gets no scrutiny. Top up at the print kiosk or the portal you already use.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 7,
+    "languageCues": 4,
+    "premiseAlignment": 2
+  },
+  "inputMode": "html",
+  "tags": ["education", "payment", "obvious"],
+  "license": "MIT"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "lib-board-itinerary-change",
+  "metadata": {
+    "title": "Itinerary change — Frankfurt board meeting",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Hi,</p>\n  <p>The flight for Monday has been moved two hours earlier. Updated itinerary is attached — <span data-lure-id='lure-1' class='lure-mark'>please confirm you have received it</span> so the travel desk can reissue the hotel shuttle.</p>\n  <p>I have copied Sandra on the Berlin side so someone meets you at arrivals.</p>\n  <p>Best,<br>Thomas<br>Executive Assistant to the CEO</p>\n  <p style='font-size:12px;color:#666666;'>Sent from my iPad</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.001",
+      "persuasionPrincipleId": "CIAL-06",
+      "title": "Reply-to-Confirm Attachment",
+      "explanation": "Asking only for confirmation lowers your guard while the real payload is the attachment. Opening the PDF or itinerary file is the actual risk.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 0,
+    "languageCues": 0,
+    "premiseAlignment": 5
+  },
+  "inputMode": "richtext",
+  "tags": ["executive", "travel", "attachment", "hard"],
+  "license": "MIT"
+}

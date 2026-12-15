@@ -1,0 +1,34 @@
+{
+  "id": "lib-ceo-document-request",
+  "metadata": {
+    "title": "CEO Document Request",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "serif"
+  },
+  "htmlSource": "<div>\n  <p>Hi,</p>\n  <p>\n    I need you to send me the <span data-lure-id=\"lure-1\" class=\"lure-mark\">Q1 financial reports</span>\n    right away.\n  </p>\n  <p>\n    Working from home today and can't access the server. Just\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">reply to this email</span>\n    with the files attached.\n  </p>\n  <p>Thanks,<br>Sarah Johnson<br>CEO</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Unusual Executive Request",
+      "explanation": "Business email compromise impersonating a CEO. Executives rarely ask staff to email sensitive financial reports directly. Verify unusual requests through another channel.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1036.005",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Spoofed Display Name",
+      "explanation": "The sender name 'Sarah Johnson' is easy to spoof. Check the actual email address, not just the display name.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 1, "languageCues": 0, "premiseAlignment": 5 },
+  "inputMode": "richtext",
+  "tags": ["bec", "authority", "finance"],
+  "license": "MIT"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "lib-covid-relief-grant",
+  "metadata": {
+    "title": "YOU QUALIFY: small business relief grant",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "verdana"
+  },
+  "htmlSource": "<div>\n  <div style='background:#ffd800;padding:16px;text-align:center;'>\n    <div style='font-size:22px;font-weight:800;color:#111111;'>CONGRATULATIONS!!!</div>\n    <div style='font-size:13px;color:#222222;margin-top:4px;'>Your business has been selected</div>\n  </div>\n  <p>Dear Business Owner,</p>\n  <p>Our records show your company may qualify for a <span data-lure-id='lure-1' class='lure-mark'>$12,500 relief grant</span>. No repayment is required.</p>\n  <p>Claim your funds: <span data-lure-id='lure-2' class='lure-mark'>relief-fund-claim-center.info/apply</span></p>\n  <p>You must provide your business EIN and banking information to verify eligibility. Offer expires soon.</p>\n  <p style='font-size:11px;color:#666666;'>Small Business Support Program<br>Reply STOP to unsubscribe</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Free Money Hook",
+      "explanation": "A precise grant amount that needs no repayment is pure reward with no cost, which is why it works. Grants are applied for through official agencies, not announced by email.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Expiring Eligibility Link",
+      "explanation": "A vague expiry plus a request for EIN and banking details is a business identity theft play, not a grant.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 12,
+    "languageCues": 8,
+    "premiseAlignment": 1
+  },
+  "inputMode": "html",
+  "tags": ["consumer", "grant", "finance", "obvious", "credential-harvest"],
+  "license": "MIT"
+}

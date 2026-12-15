@@ -1,0 +1,38 @@
+{
+  "id": "lib-vpn-certificate-expiry",
+  "metadata": {
+    "title": "VPN Certificate Expires Tomorrow",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "mono"
+  },
+  "htmlSource": "<div>\n  <p>Certificate expiry notice</p>\n  <div style='font-size:12px;background:#f5f5f5;border-left:3px solid #999999;padding:10px;margin:12px 0;'>\n    subject: CN=vpn.corp.example<br>\n    valid until: 2026-12-15 04:00 UTC<br>\n    status: EXPIRING\n  </div>\n  <p>Your device certificate expires tomorrow. Reinstall the profile from the <span data-lure-id='lure-1' class='lure-mark'>certificate portal</span> to stay connected.</p>\n  <p>If you do not reinstall, <span data-lure-id='lure-2' class='lure-mark'>you will lose VPN access and remote email</span>.</p>\n  <p>— Network Operations</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Technical Authority",
+      "explanation": "A machine-generated log block makes the message look like it came from monitoring, so the link feels authoritative. Verify the hostname before trusting it.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Threatened Loss of Access",
+      "explanation": "Losing VPN and email is disruptive enough that people skip verification. IT should give you notice through a channel you can confirm.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 4,
+    "languageCues": 2,
+    "premiseAlignment": 3
+  },
+  "inputMode": "html",
+  "tags": ["it-support", "vpn", "certificate", "fear"],
+  "license": "MIT"
+}

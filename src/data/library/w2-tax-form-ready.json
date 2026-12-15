@@ -1,0 +1,38 @@
+{
+  "id": "lib-w2-tax-form-ready",
+  "metadata": {
+    "title": "Your W-2 Is Ready to Download",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "georgia"
+  },
+  "htmlSource": "<div>\n  <h1 style='font-size:19px;margin:0 0 12px;'>Your 2025 W-2 is ready</h1>\n  <p>Your Form W-2 is available for download. Review your earnings and withholding before you file.</p>\n  <p><span data-lure-id='lure-1' class='lure-mark'>Download W-2 (PDF)</span></p>\n  <p>Filing deadline: January 31. <span data-lure-id='lure-2' class='lure-mark'>Verify your identity</span> to open the document.</p>\n  <p style='font-size:11px;color:#777777;'>Payroll Services · Automated message · Do not reply</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Tax-Season Deadline",
+      "explanation": "January 31 is a real deadline, which makes the fake one credible. Tax documents are only distributed through the payroll system you already use.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Identity Verification Request",
+      "explanation": "Asking you to 'verify your identity' to read your own W-2 is backwards. That step exists to harvest credentials and SSN data.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 2,
+    "languageCues": 1,
+    "premiseAlignment": 4
+  },
+  "inputMode": "richtext",
+  "tags": ["hr", "payroll", "tax", "credential-harvest", "urgency"],
+  "license": "MIT"
+}

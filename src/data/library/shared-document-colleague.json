@@ -1,0 +1,34 @@
+{
+  "id": "lib-shared-document-colleague",
+  "metadata": {
+    "title": "Shared Document from Colleague",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Hey,</p>\n  <p>\n    I put together the <span data-lure-id=\"lure-1\" class=\"lure-mark\">budget draft</span>\n    we discussed and shared it with you.\n  </p>\n  <p>\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">Open the document</span>\n    and let me know what you think before tomorrow's meeting.\n  </p>\n  <p>Thanks,<br>Marcus</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.003",
+      "persuasionPrincipleId": "CIAL-06",
+      "title": "Fabricated Context",
+      "explanation": "References a plausible prior discussion ('we discussed'). Attackers mine public info or guess common topics to build trust.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-06",
+      "title": "Lookalike Share Link",
+      "explanation": "The link likely points to a fake login page. Confirm with the sender through a known channel, or use the share link in your own drive listing.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 1, "languageCues": 0, "premiseAlignment": 5 },
+  "inputMode": "richtext",
+  "tags": ["cloud", "colleague", "credential-harvest"],
+  "license": "MIT"
+}

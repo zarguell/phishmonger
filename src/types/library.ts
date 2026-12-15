@@ -7,6 +7,20 @@
  */
 
 import { Technique } from './annotations';
+import type { Phish } from './phish';
+
+/**
+ * A phish shipped in the built-in training library
+ *
+ * Stored as one JSON file per phish under src/data/library/. The library is
+ * licensed MIT and bundled into the app, so adding a file expands the library.
+ */
+export interface LibraryPhish extends Omit<Phish, 'scheduledDate'> {
+  /** Topic tags for filtering and variety in generated campaigns */
+  tags: string[];
+  /** License identifier for the phish content (always "MIT") */
+  license: string;
+}
 
 /**
  * A user-defined custom technique

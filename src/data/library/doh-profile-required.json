@@ -1,0 +1,38 @@
+{
+  "id": "lib-doh-profile-required",
+  "metadata": {
+    "title": "Required: update DNS profile on your laptop",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "mono"
+  },
+  "htmlSource": "<div>\n  <p>All managed laptops must switch to the new encrypted DNS profile by Friday.</p>\n  <div style='font-size:12px;background:#f7f7f7;padding:10px;border:1px solid #e0e0e0;margin:10px 0;'>\n    doh-endpoint: <span data-lure-id='lure-1' class='lure-mark'>https://dns.corp-resolver.net/dns-query</span><br>\n    install: run provided profile package as administrator\n  </div>\n  <p><span data-lure-id='lure-2' class='lure-mark'>Download the profile package</span> and install it — devices still on the old resolver will be blocked from internal apps.</p>\n  <p>— Endpoint Engineering</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1001.003",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Lookalike Resolver Endpoint",
+      "explanation": "A DoH endpoint outside the corporate domain routes all DNS through the attacker, enabling interception without any obvious malware. Compare the host to the published resolver.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Administrator Install Request",
+      "explanation": "Asking you to run an installer as administrator for a 'profile' is a privilege escalation path. Endpoint changes are pushed by management tooling, not email.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 4,
+    "languageCues": 2,
+    "premiseAlignment": 3
+  },
+  "inputMode": "html",
+  "tags": ["it-support", "network", "malware", "endpoint"],
+  "license": "MIT"
+}

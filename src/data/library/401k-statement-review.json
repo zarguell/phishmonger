@@ -1,0 +1,29 @@
+{
+  "id": "lib-401k-statement-review",
+  "metadata": {
+    "title": "Quarterly 401(k) Statement Review",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "georgia"
+  },
+  "htmlSource": "<div>\n  <p>Hello,</p>\n  <p>Your Q4 retirement statement is now available. Contributions and employer match for the quarter:</p>\n  <table style='border-collapse:collapse;font-size:14px;'>\n    <tr><td style='padding:4px 16px 4px 0;color:#666666;'>Employee</td><td style='padding:4px 0;'>$4,120.00</td></tr>\n    <tr><td style='padding:4px 16px 4px 0;color:#666666;'>Employer match</td><td style='padding:4px 0;'>$2,060.00</td></tr>\n    <tr><td style='padding:4px 16px 4px 0;color:#666666;'>Balance</td><td style='padding:4px 0;'>$184,332.19</td></tr>\n  </table>\n  <p style='margin-top:14px;'>To view your statement, <span data-lure-id='lure-1' class='lure-mark'>log in to the retirement portal</span>. Beneficiary changes can now also be made online.</p>\n  <p>Questions? Contact HR Benefits.</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Retirement Portal Login",
+      "explanation": "Numbers and official-sounding balances make the request feel routine. Retirement accounts are targeted for their balance size; log in from your bookmarked address.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 1,
+    "languageCues": 0,
+    "premiseAlignment": 5
+  },
+  "inputMode": "richtext",
+  "tags": ["hr", "benefits", "finance", "hard"],
+  "license": "MIT"
+}

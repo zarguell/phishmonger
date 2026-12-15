@@ -1,0 +1,38 @@
+{
+  "id": "lib-student-loan-forgiveness",
+  "metadata": {
+    "title": "Student Loan Forgiveness — Action Required",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "verdana"
+  },
+  "htmlSource": "<div>\n  <p>Dear Borrower,</p>\n  <p>You may be eligible for up to <span data-lure-id='lure-1' class='lure-mark'>$20,000 in federal student loan forgiveness</span> under the newly announced program.</p>\n  <p>Applications close on 31 December. <span data-lure-id='lure-2' class='lure-mark'>Check your eligibility</span> — the form takes about 4 minutes.</p>\n  <p style='font-size:11px;color:#777777;'>This is an informational notice sent on behalf of the Department of Education.<br>Unsubscribe | Privacy Policy</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Large Financial Incentive",
+      "explanation": "A five-figure benefit is enough to override caution. Loan relief programs are announced on official .gov sites, not through third-party email.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Closing Window",
+      "explanation": "The eligibility form is a credential and SSN harvester. A deadline plus a short '4 minute' form is engineered to keep you moving forward.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 5,
+    "languageCues": 3,
+    "premiseAlignment": 2
+  },
+  "inputMode": "richtext",
+  "tags": ["consumer", "finance", "credential-harvest", "urgency", "obvious"],
+  "license": "MIT"
+}

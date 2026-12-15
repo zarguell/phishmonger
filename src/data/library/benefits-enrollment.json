@@ -1,0 +1,34 @@
+{
+  "id": "lib-benefits-enrollment",
+  "metadata": {
+    "title": "Open Enrollment Deadline",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "georgia"
+  },
+  "htmlSource": "<div>\n  <p>Dear Employee,</p>\n  <p>\n    Open enrollment for <span data-lure-id=\"lure-1\" class=\"lure-mark\">2027 benefits</span>\n    closes today.\n  </p>\n  <p>\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">Review your benefits</span>\n    and confirm your selections to keep your current coverage.\n  </p>\n  <p>HR Team</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1036.005",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "HR Impersonation",
+      "explanation": "HR-themed emails target personal details. Check the sender address and compare with official internal announcements.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Enrollment Deadline",
+      "explanation": "'Closes today' is designed to cause panic. HR portals live on official company domains — navigate there yourself.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 6, "languageCues": 4, "premiseAlignment": 3 },
+  "inputMode": "richtext",
+  "tags": ["hr", "authority", "credentials"],
+  "license": "MIT"
+}

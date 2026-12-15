@@ -1,0 +1,34 @@
+{
+  "id": "lib-payroll-update",
+  "metadata": {
+    "title": "Payroll Direct Deposit Update",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "verdana"
+  },
+  "htmlSource": "<div>\n  <p>Dear Employee,</p>\n  <p>\n    Our payroll provider is migrating. Please\n    <span data-lure-id=\"lure-1\" class=\"lure-mark\">confirm your direct deposit details</span>\n    before the next pay run.\n  </p>\n  <p>\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">Update payroll information</span>\n    no later than Friday to avoid a delayed paycheck.\n  </p>\n  <p>Payroll Services</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-05",
+      "title": "Fake Payroll Migration",
+      "explanation": "Payroll-themed attacks harvest bank details. Providers don't ask for direct-deposit confirmation via email links.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Paycheck Threat",
+      "explanation": "The threat of a delayed paycheck is designed to override caution. Confirm any payroll change through your official payroll portal.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 6, "languageCues": 4, "premiseAlignment": 3 },
+  "inputMode": "richtext",
+  "tags": ["hr", "finance", "credentials"],
+  "license": "MIT"
+}

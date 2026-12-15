@@ -1,0 +1,38 @@
+{
+  "id": "lib-webinar-registration-invite",
+  "metadata": {
+    "title": "You're invited: Zero Trust webinar (CPE eligible)",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "verdana"
+  },
+  "htmlSource": "<div>\n  <div style='background:#12263f;border-radius:8px;padding:22px;color:#ffffff;'>\n    <div style='font-size:11px;letter-spacing:3px;opacity:.75;'>VIRTUAL BRIEFING</div>\n    <div style='font-size:23px;font-weight:700;line-height:1.25;margin:8px 0 10px;'>Zero Trust for Real People:<br>What Actually Ships</div>\n    <div style='font-size:13px;opacity:.8;'>Thu 18 Dec · 11:00 ET · 1 CPE credit</div>\n  </div>\n  <p style='margin-top:18px;'>Join our panel of practitioners for a practical look at rolling out Zero Trust without stalling every project for a year.</p>\n  <p><span data-lure-id='lure-1' class='lure-mark' style='display:inline-block;padding:9px 20px;background:#12263f;color:#ffffff;border-radius:4px;font-size:14px;'>Reserve my seat</span></p>\n  <p style='font-size:12px;color:#777777;'>Seats are limited to 500 attendees and <span data-lure-id='lure-2' class='lure-mark'>registration closes Tuesday</span>.</p>\n  <p style='font-size:11px;color:#999999;'>Apex Security Events · 1200 Market St · Unsubscribe</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-05",
+      "title": "Free CPE and Value",
+      "explanation": "Professional education credits are a legitimate draw, which is why they work as bait. Register from the event page, not from an emailed button.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Capacity Scarcity",
+      "explanation": "A seat cap plus a closing date creates urgency around a low-risk action. Registration pages are also a common place to collect work email and reuse it later.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 4,
+    "languageCues": 2,
+    "premiseAlignment": 3
+  },
+  "inputMode": "html",
+  "tags": ["marketing", "webinar", "scarcity", "consumer"],
+  "license": "MIT"
+}

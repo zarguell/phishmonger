@@ -1,0 +1,38 @@
+{
+  "id": "lib-recruiter-job-offer",
+  "metadata": {
+    "title": "Recruiter: Senior Security Engineer Role",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "georgia"
+  },
+  "htmlSource": "<div>\n  <p>Hi,</p>\n  <p>I came across your profile and think you would be a great fit for a Senior Security Engineer role at Northwind. The range is <span data-lure-id='lure-1' class='lure-mark'>$185k–$210k plus equity</span>.</p>\n  <p>Take a look at the <span data-lure-id='lure-2' class='lure-mark'>full job description</span> and let me know if you would like to chat this week.</p>\n  <p>Best,<br>Dana Whitfield<br>Technical Recruiter</p>\n  <p style='font-size:11px;color:#888888;'>Sent from LinkedIn</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Salary Bait",
+      "explanation": "A specific, generous number creates excitement and shuts down scrutiny. Real recruiters can usually be found through the company's own careers page.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1566.003",
+      "persuasionPrincipleId": "CIAL-04",
+      "title": "Personalized Approach",
+      "explanation": "Claiming to have read your profile builds rapport. Recruiting phishes often lead to a fake job portal that asks for your current credentials.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 2,
+    "languageCues": 0,
+    "premiseAlignment": 4
+  },
+  "inputMode": "richtext",
+  "tags": ["recruiting", "job-offer", "social-engineering"],
+  "license": "MIT"
+}

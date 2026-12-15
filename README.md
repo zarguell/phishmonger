@@ -15,6 +15,7 @@ Security trainers can create visual, annotated phishing training materials that 
 - **Export Options**: Export to high-resolution PNG images or JSON project files
 - **Local Storage**: Persist projects locally in the browser
 - **Import/Export**: Load and save project data
+- **Training Library**: Free, MIT-licensed phish library bundled with the app. Open any phish in the editor, or use **Plan campaign** to generate a varied, weekday-scheduled campaign balanced across difficulty, techniques, persuasion principles, and topics. Add new phishes by dropping a JSON file in `src/data/library/` — see `src/data/library/README.md` for the schema.
 
 ## Distribution Methods
 

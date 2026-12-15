@@ -1,0 +1,34 @@
+{
+  "id": "lib-gift-card-request",
+  "metadata": {
+    "title": "Quick Gift Card Request",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "serif"
+  },
+  "htmlSource": "<div>\n  <p>Hi,</p>\n  <p>\n    I'm in a meeting and can't talk. Could you pick up\n    <span data-lure-id=\"lure-1\" class=\"lure-mark\">$500 in gift cards</span>\n    for a client thank-you?\n  </p>\n  <p>\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">Send me the codes</span>\n    as soon as you have them. I'll reimburse you.\n  </p>\n  <p>Sent from my iPhone</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Gift Card Scam",
+      "explanation": "Gift-card requests are a classic BEC pattern. Real executives don't ask employees to buy gift cards and send codes. Verify by phone.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1036.005",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Unavailable by Phone",
+      "explanation": "'In a meeting, can't talk' blocks verification. Treat urgency plus unavailability as a red flag.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 4, "languageCues": 3, "premiseAlignment": 2 },
+  "inputMode": "richtext",
+  "tags": ["bec", "gift-card", "authority"],
+  "license": "MIT"
+}

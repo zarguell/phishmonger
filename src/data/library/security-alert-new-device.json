@@ -1,0 +1,29 @@
+{
+  "id": "lib-security-alert-new-device",
+  "metadata": {
+    "title": "Security alert: new device signed in",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p style='font-size:15px;'>We noticed a new sign-in to your account.</p>\n  <p style='font-size:13px;color:#555555;'>Windows 11 · Chrome · Amsterdam, NL · 14 Dec, 08:22 UTC</p>\n  <p style='font-size:13px;'><span data-lure-id='lure-1' class='lure-mark'>If this wasn't you, secure your account</span></p>\n  <p style='font-size:11px;color:#999999;'>You can manage security notifications in account settings.</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1078.004",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Unauthorized Access Fear",
+      "explanation": "Foreign sign-in details feel alarming and specific. Real providers link to the account security page from a notification menu, and the session list is authoritative.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 0,
+    "languageCues": 0,
+    "premiseAlignment": 5
+  },
+  "inputMode": "richtext",
+  "tags": ["cloud", "credentials", "fear", "hard"],
+  "license": "MIT"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "lib-zoom-recording-ready",
+  "metadata": {
+    "title": "Cloud recording is ready: Strategy Sync",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Hi,</p>\n  <p>The cloud recording for <strong>Strategy Sync</strong> is ready.</p>\n  <p style='font-size:13px;color:#555555;'>Duration 52 min · Recorded 12 Dec · Host: J. Okafor</p>\n  <p><span data-lure-id='lure-1' class='lure-mark' style='display:inline-block;padding:8px 18px;background:#2d8cff;color:#ffffff;border-radius:4px;'>Open recording</span></p>\n  <p style='font-size:12px;color:#777777;'>Recordings are deleted after 30 days. <span data-lure-id='lure-2' class='lure-mark'>Sign in with your work account</span> to view.</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.003",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Branded Recording Link",
+      "explanation": "The share button mimics the player inside Zoom. A recording link should be reachable from your own Zoom account, where the meeting is listed.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1078.004",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Sign-In Wall",
+      "explanation": "A 30-day deletion window plus a sign-in step turns the recording into a two-part funnel: urgency first, credentials second.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 1,
+    "languageCues": 0,
+    "premiseAlignment": 4
+  },
+  "inputMode": "html",
+  "tags": ["cloud", "meeting", "credentials"],
+  "license": "MIT"
+}

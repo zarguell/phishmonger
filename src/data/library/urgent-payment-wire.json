@@ -1,0 +1,38 @@
+{
+  "id": "lib-urgent-payment-wire",
+  "metadata": {
+    "title": "URGENT: wire transfer needed today!!",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "times"
+  },
+  "htmlSource": "<div>\n  <p style='font-size:20px;color:#cc0000;font-weight:bold;'>URGENT!!!</p>\n  <p>Dear sir/madam,</p>\n  <p>We are in urgent need of a wire transfer to complete a confidential acquisition. Kindly remit <span data-lure-id='lure-1' class='lure-mark'>$48,900 USD</span> to the account below before close of business.</p>\n  <p>Bank: First Commerce Intl<br>Account: 9941 2210 8876<br>SWIFT: FCINUS33XXX</p>\n  <p>Please <span data-lure-id='lure-2' class='lure-mark'>keep this transaction confidential</span> until the deal is announced.</p>\n  <p>Regards,<br>Mr. A. Bello<br>Director of Finance</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Urgent Wire Request",
+      "explanation": "A large one-off transfer with a same-day deadline is the classic business email compromise. Finance controls exist for exactly this reason.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Demand for Secrecy",
+      "explanation": "Confidentiality requests isolate you from the colleague who could flag the fraud. Legitimate payments never require a silent process.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 9,
+    "languageCues": 6,
+    "premiseAlignment": 1
+  },
+  "inputMode": "html",
+  "tags": ["bec", "finance", "wire", "obvious"],
+  "license": "MIT"
+}

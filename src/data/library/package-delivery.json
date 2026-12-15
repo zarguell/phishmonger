@@ -1,0 +1,43 @@
+{
+  "id": "lib-package-delivery",
+  "metadata": {
+    "title": "Package Delivery Failed",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "verdana"
+  },
+  "htmlSource": "<div>\n  <p>Dear Customer,</p>\n  <p>\n    We attempted to deliver your parcel but\n    <span data-lure-id=\"lure-1\" class=\"lure-mark\">nobody was home</span>.\n    A shipping fee of <span data-lure-id=\"lure-2\" class=\"lure-mark\">$1.99</span> is required to reschedule.\n  </p>\n  <p>\n    <span data-lure-id=\"lure-3\" class=\"lure-mark\">Update delivery details</span>\n    within 24 hours or the package will be returned.\n  </p>\n  <p>Delivery Support</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Generic Delivery Notice",
+      "explanation": "No courier name, no tracking number, and 'Dear Customer'. Real delivery notices include specifics.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Small Payment Request",
+      "explanation": "A tiny fee lowers your guard, but entering card details is the real goal. Never pay to receive a package you didn't order.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    },
+    "lure-3": {
+      "lureId": "lure-3",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Return Deadline",
+      "explanation": "The 24-hour return threat creates urgency. Track packages only on the courier's official site.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 3
+    }
+  },
+  "scoring": { "visualCues": 8, "languageCues": 7, "premiseAlignment": 2 },
+  "inputMode": "richtext",
+  "tags": ["delivery", "payment", "urgency"],
+  "license": "MIT"
+}

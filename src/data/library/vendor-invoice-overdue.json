@@ -1,0 +1,34 @@
+{
+  "id": "lib-vendor-invoice-overdue",
+  "metadata": {
+    "title": "Vendor Invoice Overdue",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "times"
+  },
+  "htmlSource": "<div>\n  <p>Hello Accounts Payable,</p>\n  <p>\n    Please find attached invoice <span data-lure-id=\"lure-1\" class=\"lure-mark\">#INV-40872</span>\n    for services rendered. Payment is now 30 days overdue.\n  </p>\n  <p>\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">Open the attached invoice</span>\n    to review the updated banking details.\n  </p>\n  <p>Billing Department</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.001",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Overdue Invoice Pressure",
+      "explanation": "Overdue notices pressure finance teams to resolve quickly. Verify invoices against known vendors and purchase orders.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.002",
+      "persuasionPrincipleId": "CIAL-05",
+      "title": "Malicious Attachment",
+      "explanation": "The attachment ('updated banking details') may run malware or lead to a fake payment portal. Confirm bank changes by phone with a known contact.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 2, "languageCues": 1, "premiseAlignment": 4 },
+  "inputMode": "richtext",
+  "tags": ["finance", "attachment", "vendor"],
+  "license": "MIT"
+}

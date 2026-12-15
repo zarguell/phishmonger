@@ -1,0 +1,29 @@
+{
+  "id": "lib-timesheet-approval-reminder",
+  "metadata": {
+    "title": "Reminder: timesheet approval closes today at 5",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p style='font-size:14px;'>Hi,</p>\n  <p style='font-size:14px;'>Friendly reminder that timesheet approvals close today at 17:00. Yours is still open.</p>\n  <p style='font-size:14px;'><span data-lure-id='lure-1' class='lure-mark'>Approve timesheet</span></p>\n  <p style='font-size:14px;'>Thanks,<br>Timekeeping Team</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-06",
+      "title": "Recurring Routine Task",
+      "explanation": "A weekly obligation you already perform needs no thought, which is exactly the habit being exploited. Approve in the timekeeping app you normally open.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 1,
+    "languageCues": 0,
+    "premiseAlignment": 5
+  },
+  "inputMode": "richtext",
+  "tags": ["hr", "routine", "credentials", "hard"],
+  "license": "MIT"
+}

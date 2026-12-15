@@ -1,0 +1,29 @@
+{
+  "id": "lib-domain-renewal-invoice",
+  "metadata": {
+    "title": "Domain renewal invoice — example-corp.net",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p style='font-size:15px;font-weight:600;'>Renewal reminder</p>\n  <p style='font-size:13px;'>This is a courtesy reminder that <strong>example-corp.net</strong> will expire on 22 Dec 2026.</p>\n  <table style='width:100%;border-collapse:collapse;font-size:13px;margin:12px 0;'>\n    <tr><td style='padding:6px;border-bottom:1px solid #eeeeee;'>Domain</td><td style='padding:6px;border-bottom:1px solid #eeeeee;'>example-corp.net</td></tr>\n    <tr><td style='padding:6px;border-bottom:1px solid #eeeeee;'>Period</td><td style='padding:6px;border-bottom:1px solid #eeeeee;'>1 year</td></tr>\n    <tr><td style='padding:6px;'>Amount due</td><td style='padding:6px;'>$189.00</td></tr>\n  </table>\n  <p style='font-size:13px;'><span data-lure-id='lure-1' class='lure-mark'>Pay invoice</span> to guarantee uninterrupted DNS.</p>\n  <p style='font-size:11px;color:#888888;'>Billing Services · This reminder is sent on behalf of your registrar</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Uninterrupted-Service Threat",
+      "explanation": "Domain expiry notices from third parties are a known invoice scam: the registrar is real but the biller is not. Pay through the registrar you already use.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 4,
+    "languageCues": 2,
+    "premiseAlignment": 3
+  },
+  "inputMode": "html",
+  "tags": ["finance", "invoice", "vendor", "obvious"],
+  "license": "MIT"
+}

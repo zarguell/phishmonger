@@ -1,0 +1,38 @@
+{
+  "id": "lib-salary-bands-doc",
+  "metadata": {
+    "title": "Updated salary bands — please review",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "georgia"
+  },
+  "htmlSource": "<div>\n  <p>Hi all,</p>\n  <p>Attached are the updated salary bands for next year. Nothing changes for most of you, but please review your level.</p>\n  <p style='font-size:13px;'>📎 <span data-lure-id='lure-1' class='lure-mark'>SalaryBands_2027_final.docm</span> (86 KB)</p>\n  <p style='font-size:13px;'>If the document asks to enable editing content, choose <strong><span data-lure-id='lure-2' class='lure-mark'>Enable Content</span></strong> so the tables render correctly.</p>\n  <p>Thanks,<br>HR Compensation</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1204.002",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Macro-Enabled Document",
+      "explanation": "A .docm file is a macro-enabled Word document. Salary data needs no macros, and \"enable content\" is the step that runs the payload.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1027",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Benign Formatting Excuse",
+      "explanation": "Framing macros as a rendering fix hides the real function. Office shows a security bar for a reason — treat it as a warning, not a step.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 7,
+    "languageCues": 4,
+    "premiseAlignment": 3
+  },
+  "inputMode": "richtext",
+  "tags": ["hr", "attachment", "malware", "obvious"],
+  "license": "MIT"
+}

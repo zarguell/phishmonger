@@ -1,0 +1,38 @@
+{
+  "id": "lib-expense-reimbursement-thread",
+  "metadata": {
+    "title": "Re: Expense Reimbursement — Bank Details",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "times"
+  },
+  "htmlSource": "<div>\n  <p>Hi,</p>\n  <p>Finance flagged your November expenses again. To release the payment we need your <span data-lure-id='lure-1' class='lure-mark'>bank account and routing number</span>.</p>\n  <p>Just reply here with the details and I will process it today.</p>\n  <p>Thanks,<br>Marta<br>Accounts Payable</p>\n  <hr style='border:none;border-top:1px solid #dddddd;margin:18px 0;'>\n  <p style='font-size:12px;color:#666666;'>On Thu, 11 Dec 2025 at 14:02, you wrote:<br>\n  <span data-lure-id='lure-2' class='lure-mark'>My November expenses were already reimbursed, can you check?</span></p>\n  <p style='font-size:12px;color:#666666;'>— Marta · Accounts Payable<br>Sent from my iPhone</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1598",
+      "persuasionPrincipleId": "CIAL-05",
+      "title": "Request for Financial Data",
+      "explanation": "Finance already has your bank details on file. Any message asking you to re-send them by email is a data-harvesting attempt.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1586.002",
+      "persuasionPrincipleId": "CIAL-06",
+      "title": "Fabricated Reply Chain",
+      "explanation": "The quoted thread makes the conversation look like a continuation. Attackers paste in old messages or spoof threading to borrow trust.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 1,
+    "languageCues": 0,
+    "premiseAlignment": 4
+  },
+  "inputMode": "html",
+  "tags": ["finance", "invoice", "thread", "credential-harvest"],
+  "license": "MIT"
+}

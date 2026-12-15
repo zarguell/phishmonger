@@ -1,0 +1,29 @@
+{
+  "id": "lib-tracking-delivery-table",
+  "metadata": {
+    "title": "Delivery attempt failed — reschedule required",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <div style='background:#f2c200;padding:12px 16px;font-weight:700;font-size:15px;'>Delivery attempt: unsuccessful</div>\n  <table style='width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;'>\n    <tr><td style='padding:5px 0;color:#666666;width:40%;'>Tracking number</td><td style='padding:5px 0;'>PM-4471-8820-15</td></tr>\n    <tr><td style='padding:5px 0;color:#666666;'>Attempted</td><td style='padding:5px 0;'>13 Dec, 16:48</td></tr>\n    <tr><td style='padding:5px 0;color:#666666;'>Reason</td><td style='padding:5px 0;'>No access to building</td></tr>\n    <tr><td style='padding:5px 0;color:#666666;'>Return to sender</td><td style='padding:5px 0;'>16 Dec</td></tr>\n  </table>\n  <p style='margin-top:14px;'>Rescheduling is free. A <span data-lure-id='lure-1' class='lure-mark' style='display:inline-block;padding:8px 18px;background:#f2c200;border-radius:4px;font-weight:600;'>redelivery fee</span> applies only after the return date.</p>\n  <p style='font-size:11px;color:#888888;'>ParcelMile · This is an automated notification</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Fee Avoidance",
+      "explanation": "A fee framed as avoidable if you act now turns a mundane delivery notice into a deadline. Tracking numbers are guessable and reused across real parcels.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 5,
+    "languageCues": 3,
+    "premiseAlignment": 3
+  },
+  "inputMode": "html",
+  "tags": ["delivery", "consumer", "payment", "urgency"],
+  "license": "MIT"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "lib-plaintext-payroll",
+  "metadata": {
+    "title": "payroll - action needed (plain text)",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "mono"
+  },
+  "htmlSource": "<div>\n  <p>hi,</p>\n  <p>payroll system migration is happening this week and your direct deposit details did not carry over. pls re-enter them here: <span data-lure-id='lure-1' class='lure-mark'>payroll-portal-update.com/verify</span></p>\n  <p>do it before friday or your check will be delayed.</p>\n  <p>thanks<br>payroll</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Lookalike Domain",
+      "explanation": "The address is written in the body instead of as a link: payroll-portal-update.com is not your payroll vendor. Delayed-paycheck pressure makes people skip checking.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 11,
+    "languageCues": 7,
+    "premiseAlignment": 2
+  },
+  "inputMode": "html",
+  "tags": ["payroll", "plaintext", "credentials", "obvious"],
+  "license": "MIT"
+}

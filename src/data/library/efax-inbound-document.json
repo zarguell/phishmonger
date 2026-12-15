@@ -1,0 +1,29 @@
+{
+  "id": "lib-efax-inbound-document",
+  "metadata": {
+    "title": "Inbound fax received (3 pages)",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "times"
+  },
+  "htmlSource": "<div>\n  <p style='font-size:14px;'>New inbound fax</p>\n  <table style='border-collapse:collapse;font-size:13px;margin:10px 0;'>\n    <tr><td style='padding:3px 14px 3px 0;color:#666666;'>From</td><td style='padding:3px 0;'>+1 (212) 555-0147</td></tr>\n    <tr><td style='padding:3px 14px 3px 0;color:#666666;'>Pages</td><td style='padding:3px 0;'>3</td></tr>\n    <tr><td style='padding:3px 14px 3px 0;color:#666666;'>Received</td><td style='padding:3px 0;'>14 Dec 2026, 09:04</td></tr>\n  </table>\n  <p style='font-size:13px;'><span data-lure-id='lure-1' class='lure-mark'>View fax (PDF)</span></p>\n  <p style='font-size:11px;color:#888888;'>eFax Bridge · Do not reply to this message</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.001",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Unlabeled Document",
+      "explanation": "Fax notifications often arrive with no context, so curiosity fills the gap. An unlabeled PDF from an unknown number is a delivery vehicle, not correspondence.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 4,
+    "languageCues": 2,
+    "premiseAlignment": 2
+  },
+  "inputMode": "html",
+  "tags": ["legacy", "attachment", "obvious"],
+  "license": "MIT"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "lib-charity-pledge-thanks",
+  "metadata": {
+    "title": "Thank you for your pledge — confirm your gift",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "georgia"
+  },
+  "htmlSource": "<div>\n  <p>Dear Supporter,</p>\n  <p>Thank you for pledging to our winter food drive. Your gift helps stock 4,000 family boxes before the holidays.</p>\n  <p>To finalize your <span data-lure-id='lure-1' class='lure-mark'>pledge of $75</span>, confirm your payment details using the link below. All gifts are matched 2:1 by a corporate partner this month.</p>\n  <p><span data-lure-id='lure-2' class='lure-mark'>Confirm my gift →</span></p>\n  <p>With gratitude,<br>Development Team</p>\n  <p style='font-size:11px;color:#888888;'>You are receiving this because you supported a partner organization. Unsubscribe.</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-06",
+      "title": "Assumed Prior Commitment",
+      "explanation": "Claiming you already pledged makes confirming feel like finishing your own decision. Charities never ask for card details through an emailed link.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-05",
+      "title": "Matched-Giving Incentive",
+      "explanation": "A 2:1 match makes donating feel twice as effective, which lowers scrutiny. Donate by visiting the charity directly, not via the message.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 3,
+    "languageCues": 2,
+    "premiseAlignment": 3
+  },
+  "inputMode": "richtext",
+  "tags": ["consumer", "charity", "payment", "reciprocity"],
+  "license": "MIT"
+}

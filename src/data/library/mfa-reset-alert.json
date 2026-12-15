@@ -1,0 +1,34 @@
+{
+  "id": "lib-mfa-reset-alert",
+  "metadata": {
+    "title": "MFA Reset Alert",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Hello,</p>\n  <p>\n    Your multi-factor authentication method was\n    <span data-lure-id=\"lure-1\" class=\"lure-mark\">reset by an administrator</span>.\n  </p>\n  <p>\n    If you did not request this, immediately\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">re-register your device</span>\n    to avoid losing access to your account.\n  </p>\n  <p>IT Security</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1078.004",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Security Alert Hook",
+      "explanation": "MFA reset alerts trigger alarm and prompt quick action. Real admins won't ask you to re-register through an email link.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Loss-of-Access Threat",
+      "explanation": "Threatening to lose access forces you to authenticate on the attacker's page. Open your security settings directly.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 2, "languageCues": 1, "premiseAlignment": 4 },
+  "inputMode": "richtext",
+  "tags": ["mfa", "credentials", "it-support"],
+  "license": "MIT"
+}

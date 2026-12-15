@@ -1,0 +1,29 @@
+{
+  "id": "lib-oncall-incident-page",
+  "metadata": {
+    "title": "PAGE: production auth latency P1",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "mono"
+  },
+  "htmlSource": "<div>\n  <p style='font-weight:700;'>[P1] auth-service p99 latency &gt; 4s — production</p>\n  <p style='font-size:13px;'>Triggered 02:11 UTC · 3 alerts in 10 minutes · runbook: auth-latency</p>\n  <p style='font-size:13px;'>On-call rotation: <span data-lure-id='lure-1' class='lure-mark'>you are primary</span>. Acknowledge in the incident console to stop escalation.</p>\n  <p style='font-size:13px;'>Escalation in 5 minutes to secondary, then to the engineering manager.</p>\n  <p style='font-size:13px;'>— PagerDuty-style alert bridge</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Engineered Escalation Pressure",
+      "explanation": "A 5-minute countdown to a manager escalation reproduces real on-call stress. Alerts must be acknowledged in the paging tool, never through an emailed link.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 2,
+    "languageCues": 1,
+    "premiseAlignment": 5
+  },
+  "inputMode": "html",
+  "tags": ["engineering", "on-call", "urgency", "hard"],
+  "license": "MIT"
+}

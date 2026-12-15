@@ -1,0 +1,38 @@
+{
+  "id": "lib-mfa-push-fatigue",
+  "metadata": {
+    "title": "Approve Sign-In? (4 requests pending)",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Someone is trying to sign in to your account.</p>\n  <div style='border:1px solid #e1e1e1;border-radius:8px;padding:14px;margin:14px 0;'>\n    <div style='font-size:13px;color:#555555;'>Sign-in details</div>\n    <div style='font-size:13px;margin-top:8px;'>Location: <strong>Lagos, NG</strong><br>Device: <strong>Chrome on Windows</strong><br>Time: <strong>03:14</strong></div>\n  </div>\n  <p>If this was you, no action is needed. If not, <span data-lure-id='lure-1' class='lure-mark'>deny the request and reset your password here</span>.</p>\n  <p style='font-size:12px;color:#777777;'>You have received <span data-lure-id='lure-2' class='lure-mark'>4 requests in the last 10 minutes</span>.</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1078.004",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Reset Link Under Pressure",
+      "explanation": "Real MFA prompts are resolved in the authenticator app or your account page. A reset link inside the alert email is the attack itself.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1078.004",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Bombardment Framing",
+      "explanation": "Repeated requests make you want to stop the noise, which is how MFA fatigue attacks work. Deny in the app and report it to security.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 2,
+    "languageCues": 1,
+    "premiseAlignment": 4
+  },
+  "inputMode": "richtext",
+  "tags": ["mfa", "cloud", "credentials", "urgency"],
+  "license": "MIT"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "lib-fake-sharepoint-notice",
+  "metadata": {
+    "title": "Fake SharePoint Notice",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Hello,</p>\n  <p>\n    You have <span data-lure-id=\"lure-1\" class=\"lure-mark\">new document notifications</span>\n    waiting in your SharePoint account.\n  </p>\n  <p>\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">View documents now</span>\n    before they are automatically deleted.\n  </p>\n  <p>Microsoft SharePoint Team</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.003",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Service Impersonation",
+      "explanation": "Impersonates SharePoint, a trusted service. Attackers want you to believe this is an automatic notification and not question it. Check the sender domain and open the tool directly.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-07",
+      "title": "Fear-Driven Action",
+      "explanation": "Creates fear of losing documents ('automatically deleted') to make you click without thinking. Deletion warnings are a common pressure tactic.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 2, "languageCues": 1, "premiseAlignment": 3 },
+  "inputMode": "richtext",
+  "tags": ["cloud", "service-impersonation", "fear"],
+  "license": "MIT"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "lib-docusign-signature-request",
+  "metadata": {
+    "title": "Signature Request: Vendor Agreement",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Hi,</p>\n  <p>\n    The vendor agreement needs your signature <span data-lure-id='lure-1' class='lure-mark'>before the end of day</span>\n    so procurement can issue the purchase order.\n  </p>\n  <table role='presentation' style='margin:18px 0;'><tr><td style='background:#1a6dff;border-radius:6px;padding:11px 24px;'>\n    <a href='#' style='color:#ffffff;font-weight:600;text-decoration:none;'><span data-lure-id='lure-2' class='lure-mark'>Review and sign</span></a>\n  </td></tr></table>\n  <p>Thanks,<br><strong><span data-lure-id='lure-3' class='lure-mark'>Legal Operations</span></strong></p>\n  <p style='font-size:11px;color:#888888;'>This message was sent through DocuSign. Do not forward this link.</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "End-of-Day Deadline",
+      "explanation": "A same-day deadline pushes you to sign without reading. Real contract review rarely collapses into one afternoon, and attackers count on that.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1566.003",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Branded Signing Portal",
+      "explanation": "The blue DocuSign-style button imitates a trusted signing service. Open the document from your own account instead of the email button.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    },
+    "lure-3": {
+      "lureId": "lure-3",
+      "techniqueId": "T1036.005",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Impersonated Legal Team",
+      "explanation": "The signature says Legal Operations, a department with authority over contracts. Confirm with the known sender on a channel you already trust.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 3
+    }
+  },
+  "scoring": {
+    "visualCues": 2,
+    "languageCues": 1,
+    "premiseAlignment": 4
+  },
+  "inputMode": "richtext",
+  "tags": ["service-impersonation", "legal", "urgency", "vendor"],
+  "license": "MIT"
+}

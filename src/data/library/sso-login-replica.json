@@ -1,0 +1,38 @@
+{
+  "id": "lib-sso-login-replica",
+  "metadata": {
+    "title": "Session expired — sign in to continue",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div style='max-width:380px;margin:0 auto;font-family:Helvetica,Arial,sans-serif;'>\n  <div style='font-size:17px;font-weight:600;margin-bottom:4px;'>Sign in</div>\n  <p style='color:#555555;font-size:13px;margin:0 0 16px;'>Your session expired. Enter your work email to continue.</p>\n  <div style='border:1px solid #cccccc;border-radius:4px;padding:10px;font-size:13px;color:#888888;margin-bottom:10px;'>name@company.com</div>\n  <div style='background:#0067b8;color:#ffffff;text-align:center;padding:10px;border-radius:4px;font-size:14px;font-weight:600;'><span data-lure-id='lure-1' class='lure-mark'>Continue</span></div>\n  <p style='font-size:12px;color:#999999;margin-top:14px;text-align:center;'><span data-lure-id='lure-2' class='lure-mark'>Can't access your account?</span></p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1078.004",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Replicated Login Button",
+      "explanation": "The layout copies a real sign-in screen down to the button color. No identity provider authenticates you inside an email body.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1078.004",
+      "persuasionPrincipleId": "CIAL-06",
+      "title": "Support Path Offer",
+      "explanation": "An 'account trouble' link is a second route to the same credential page, for people who hesitate at the first button.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 1,
+    "languageCues": 0,
+    "premiseAlignment": 5
+  },
+  "inputMode": "html",
+  "tags": ["cloud", "sso", "credentials", "hard"],
+  "license": "MIT"
+}

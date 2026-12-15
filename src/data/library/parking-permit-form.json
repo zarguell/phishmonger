@@ -1,0 +1,38 @@
+{
+  "id": "lib-parking-permit-form",
+  "metadata": {
+    "title": "Parking permit renewal — submit by Friday",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p style='font-size:15px;'>2027 parking permits</p>\n  <p style='font-size:13px;'>Permits expire 31 December. <span data-lure-id='lure-1' class='lure-mark'>Renew yours now</span> to keep your assigned space in Garage B.</p>\n  <p style='font-size:13px;'>You will need your plate number, employee ID, and a card for the $40 annual fee.</p>\n  <p style='font-size:13px;'><span data-lure-id='lure-2' class='lure-mark'>facilities-parking-renewal.net</span></p>\n  <p style='font-size:11px;color:#888888;'>Facilities Management · Questions? Reply to this message.</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Assigned-Space Scarcity",
+      "explanation": "Losing a specific parking spot is a small but real loss, which is enough motivation to skip verification. Renew through the facilities portal you already use.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1036.005",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Lookalike Facilities Domain",
+      "explanation": "facilities-parking-renewal.net copies internal naming without being internal. Payment pages like this exist to collect card data.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": {
+    "visualCues": 9,
+    "languageCues": 5,
+    "premiseAlignment": 2
+  },
+  "inputMode": "richtext",
+  "tags": ["facilities", "payment", "consumer", "obvious"],
+  "license": "MIT"
+}

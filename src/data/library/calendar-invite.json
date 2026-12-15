@@ -1,0 +1,34 @@
+{
+  "id": "lib-calendar-invite",
+  "metadata": {
+    "title": "Calendar Invite: Budget Review",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Hello,</p>\n  <p>\n    You have been invited to a <span data-lure-id=\"lure-1\" class=\"lure-mark\">budget review meeting</span>\n    tomorrow at 10:00.\n  </p>\n  <p>\n    <span data-lure-id=\"lure-2\" class=\"lure-mark\">Join the meeting</span>\n    using the link below.\n  </p>\n  <p>Organizer: Finance Operations</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-04",
+      "title": "Plausible Meeting Invite",
+      "explanation": "Calendar invites feel routine and trustworthy. Attackers use them to bypass suspicion. Check whether the meeting exists in your calendar.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-04",
+      "title": "External Meeting Link",
+      "explanation": "The join link may lead to a fake login page. Talk to the organizer or use your calendar's own join button.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 1, "languageCues": 0, "premiseAlignment": 5 },
+  "inputMode": "richtext",
+  "tags": ["calendar", "meeting", "credential-harvest"],
+  "license": "MIT"
+}

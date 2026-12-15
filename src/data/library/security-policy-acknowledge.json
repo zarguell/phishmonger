@@ -1,0 +1,29 @@
+{
+  "id": "lib-security-policy-acknowledge",
+  "metadata": {
+    "title": "Acknowledge updated acceptable use policy",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "times"
+  },
+  "htmlSource": "<div>\n  <p>Dear Colleague,</p>\n  <p>The Information Security Policy was revised on 1 December. All staff must acknowledge receipt within 14 days.</p>\n  <p><span data-lure-id='lure-1' class='lure-mark' style='display:inline-block;padding:8px 18px;background:#1b2a41;color:#ffffff;border-radius:3px;'>Read and acknowledge</span></p>\n  <p style='font-size:13px;color:#555555;'>Acknowledgement is tracked and reported to your line manager.</p>\n  <p style='font-size:12px;color:#777777;'>Information Security Office</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-01",
+      "title": "Compliance Obligation",
+      "explanation": "Policy acknowledgements are normal, so the request feels safe — and being reported to a manager makes it feel unavoidable. Policy portals live in your intranet.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    }
+  },
+  "scoring": {
+    "visualCues": 2,
+    "languageCues": 1,
+    "premiseAlignment": 4
+  },
+  "inputMode": "html",
+  "tags": ["compliance", "authority", "credentials"],
+  "license": "MIT"
+}

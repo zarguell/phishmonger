@@ -1,0 +1,34 @@
+{
+  "id": "lib-urgent-account-verification",
+  "metadata": {
+    "title": "Urgent Account Verification",
+    "author": "PhishMonger Library",
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "fontFamily": "sans"
+  },
+  "htmlSource": "<div>\n  <p>Hi there,</p>\n  <p>\n    Your account will be suspended in 24 hours unless you\n    <span data-lure-id=\"lure-1\" class=\"lure-mark\">verify your credentials</span>\n    immediately.\n  </p>\n  <p>\n    Click <span data-lure-id=\"lure-2\" class=\"lure-mark\">here</span> to sign in.\n  </p>\n  <p>IT Support Team</p>\n</div>",
+  "annotations": {
+    "lure-1": {
+      "lureId": "lure-1",
+      "techniqueId": "T1566.002",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Urgency Timeline",
+      "explanation": "Creates a false deadline with the '24 hours' claim to pressure you into acting without thinking. Legitimate IT rarely uses such aggressive time pressure.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 1
+    },
+    "lure-2": {
+      "lureId": "lure-2",
+      "techniqueId": "T1204.001",
+      "persuasionPrincipleId": "CIAL-02",
+      "title": "Vague Call to Action",
+      "explanation": "Generic 'click here' link with no visible URL. Always hover over a link to see where it really goes before clicking.",
+      "createdAt": "2026-12-14T00:00:00.000Z",
+      "annotationNumber": 2
+    }
+  },
+  "scoring": { "visualCues": 2, "languageCues": 1, "premiseAlignment": 4 },
+  "inputMode": "richtext",
+  "tags": ["credentials", "urgency", "it-support"],
+  "license": "MIT"
+}
