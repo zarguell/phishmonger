@@ -1,139 +1,121 @@
-import React, { useState } from 'react'
+import { useEffect } from 'react'
 import type { ProjectMetadata } from '../types/project'
+import type { InputMode } from '../types/phish'
+import { EMAIL_FONTS, getEmailFontStack } from '../utils/fonts'
 
-interface ProjectSettingsProps {
+interface ProjectSettingsModalProps {
+  isOpen: boolean
+  onClose: () => void
   metadata: ProjectMetadata
-  onUpdate: (metadata: ProjectMetadata) => void
-  onExport?: () => void
-  onImportClick?: () => void  // Replaces file/text import props
-  onOpenTechniqueLibrary?: () => void
+  inputMode: InputMode
+  onMetadataUpdate: (updates: Partial<ProjectMetadata>) => void
+  onExportJSON: () => void
+  onImportClick: () => void
+  onOpenTechniqueLibrary: () => void
+  onLoadSample: () => void
 }
 
-export const ProjectSettings: React.FC<ProjectSettingsProps> = ({
+export function ProjectSettingsModal({
+  isOpen,
+  onClose,
   metadata,
-  onUpdate,
-  onExport,
+  inputMode,
+  onMetadataUpdate,
+  onExportJSON,
   onImportClick,
-  onOpenTechniqueLibrary
-}) => {
-  const [menuOpen, setMenuOpen] = useState(false)
+  onOpenTechniqueLibrary,
+  onLoadSample,
+}: ProjectSettingsModalProps) {
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
 
-  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onUpdate({
-      ...metadata,
-      title: e.target.value
-    })
-  }
-
-  const handleAuthorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onUpdate({
-      ...metadata,
-      author: e.target.value
-    })
-  }
+  if (!isOpen) return null
 
   const formatDate = (isoString: string) => {
-    try {
-      const date = new Date(isoString)
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      })
-    } catch {
-      return isoString
-    }
-  }
-
-  const handleExportClick = () => {
-    if (onExport) {
-      onExport()
-    }
+    const date = new Date(isoString)
+    if (isNaN(date.getTime())) return isoString
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
   }
 
   return (
-    <div className="phish-settings">
-      <div className="phish-settings-header">
-        <h3>Phish Settings</h3>
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="menu-toggle-button"
-          type="button"
-        >
-          {menuOpen ? '▼ Hide' : '▶ Import / Export'}
-        </button>
-      </div>
-
-      {menuOpen && (
-        <div className="phish-settings-content">
-          <div className="settings-field">
-            <label htmlFor="project-title">Phish Title</label>
-            <input
-              id="project-title"
-              type="text"
-              value={metadata.title || ''}
-              onChange={handleTitleChange}
-              placeholder="Enter phish title"
-            />
-          </div>
-
-          <div className="settings-field">
-            <label htmlFor="project-author">Author</label>
-            <input
-              id="project-author"
-              type="text"
-              value={metadata.author || ''}
-              onChange={handleAuthorChange}
-              placeholder="Enter author name"
-            />
-          </div>
-
-          <div className="settings-field">
-            <label>Created</label>
-            <div className="created-date">
-              {formatDate(metadata.createdAt)}
+    <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="modal modal-lg" role="dialog" aria-label="Phish settings">
+        <div className="modal-head">
+          <h2>Phish settings</h2>
+          <button className="icon-btn" onClick={onClose} aria-label="Close settings">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l8 8M11 3l-8 8" /></svg>
+          </button>
+        </div>
+        <div className="modal-body">
+          <div className="settings-grid">
+            <div className="field">
+              <label htmlFor="project-title">Phish title</label>
+              <input
+                id="project-title"
+                className="input"
+                type="text"
+                value={metadata.title || ''}
+                onChange={e => onMetadataUpdate({ title: e.target.value })}
+                placeholder="Enter phish title"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="project-author">Author</label>
+              <input
+                id="project-author"
+                className="input"
+                type="text"
+                value={metadata.author || ''}
+                onChange={e => onMetadataUpdate({ author: e.target.value })}
+                placeholder="Enter author name"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="project-font">Email font</label>
+              <select
+                id="project-font"
+                className="select"
+                style={{ fontFamily: getEmailFontStack(metadata.fontFamily) }}
+                value={metadata.fontFamily || EMAIL_FONTS[0].id}
+                onChange={e => onMetadataUpdate({ fontFamily: e.target.value })}
+              >
+                {EMAIL_FONTS.map(font => (
+                  <option key={font.id} value={font.id} style={{ fontFamily: font.stack }}>{font.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label>Created</label>
+              <div className="settings-date">{formatDate(metadata.createdAt)}</div>
             </div>
           </div>
 
-           <hr className="settings-divider" />
-
-           {onOpenTechniqueLibrary && (
-             <div className="settings-field">
-               <button
-                 onClick={onOpenTechniqueLibrary}
-                 className="manage-techniques-button"
-                 type="button"
-               >
-                 Manage Techniques
-               </button>
-             </div>
-           )}
-
-           <div className="settings-export-import">
-            <div className="export-import-section">
-              <button
-                onClick={handleExportClick}
-                disabled={!onExport}
-                className="export-json-button"
-                type="button"
-              >
-                Export Phish
-              </button>
-              <button
-                onClick={onImportClick}
-                disabled={!onImportClick}
-                className="import-json-button"
-                type="button"
-                style={{ marginLeft: '8px' }}
-              >
-                Import Phish
-              </button>
+          <div className="settings-block">
+            <h3>Data</h3>
+            <div className="field-hint" style={{ marginBottom: 10 }}>
+              Current mode: {inputMode === 'html' ? 'HTML source' : 'Rich text'}. Data stays in this browser.
+            </div>
+            <div className="settings-actions">
+              <button type="button" className="btn" onClick={onExportJSON}>Export phish JSON</button>
+              <button type="button" className="btn" onClick={onImportClick}>Import phish</button>
+              <button type="button" className="btn" onClick={onOpenTechniqueLibrary}>Manage techniques</button>
+              <button type="button" className="btn" onClick={onLoadSample}>Load sample campaign</button>
             </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   )
 }

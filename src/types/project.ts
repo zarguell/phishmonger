@@ -14,4 +14,5 @@ export interface ProjectMetadata {
   createdAt: string  // ISO 8601 timestamp
   updatedAt?: string // ISO 8601 timestamp (optional, set on save)
   thumbnailUrl?: string // Base64 screenshot URL for campaign carousel (optional)
+  fontFamily?: string // Email font id from utils/fonts.ts (optional for legacy data)
 }

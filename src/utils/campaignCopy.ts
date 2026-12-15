@@ -39,6 +39,7 @@ export function copyPhishForCampaign(phish: Phish): Phish {
     author: phish.metadata.author,
     createdAt: phish.metadata.createdAt,
     updatedAt: phish.metadata.updatedAt,
+    fontFamily: phish.metadata.fontFamily,
   };
 
   // Create new phish with original UUID, copied data

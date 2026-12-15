@@ -1,10 +1,9 @@
 import type { Annotation } from '../types/annotations'
 import type { ProjectMetadata } from '../types/project'
 import type { ScoringData } from '../types/scoring'
-import type { InputMode } from '../components/ModeToggle'
+import type { InputMode } from '../types/phish'
 import type { CustomTechnique } from '../types/library'
 import type { Campaign } from '../types/campaign'
-import type { ColumnID } from '../types/columns'
 
 const ANNOTATIONS_KEY = 'phishmonger-annotations'
 
@@ -75,7 +74,8 @@ export const loadPhishMetadata = (): ProjectMetadata => {
       return {
         title: parsed.title || 'Untitled Phish',
         author: parsed.author || '',
-        createdAt: parsed.createdAt || new Date().toISOString()
+        createdAt: parsed.createdAt || new Date().toISOString(),
+        ...(parsed.fontFamily ? { fontFamily: parsed.fontFamily } : {})
       }
     }
   } catch (error) {
@@ -289,105 +289,6 @@ export function saveCompactLayout(enabled: boolean): void {
   }
 }
 
-// Focused column storage
-
-const FOCUSED_COLUMN_KEY = 'phishmonger-focused-column';
-
-const VALID_COLUMN_IDS: Set<string> = new Set(['input', 'preview', 'lure-list', 'scoring']);
-
-/**
- * Load focused column from LocalStorage
- * Returns null if no column is focused or if the stored value is invalid
- */
-export function loadFocusedColumn(): ColumnID | null {
-  try {
-    const saved = localStorage.getItem(FOCUSED_COLUMN_KEY);
-    if (!saved) {
-      return null;
-    }
-    // Validate that the saved value is a valid ColumnID
-    if (VALID_COLUMN_IDS.has(saved)) {
-      return saved as ColumnID;
-    }
-    return null;
-  } catch (error) {
-    console.error('Failed to load focused column:', error);
-    return null;
-  }
-}
-
-/**
- * Save focused column to LocalStorage
- * Pass null to clear the focused column (reset to normal view)
- */
-export function saveFocusedColumn(columnId: ColumnID | null): void {
-  try {
-    if (columnId === null) {
-      localStorage.removeItem(FOCUSED_COLUMN_KEY);
-    } else {
-      localStorage.setItem(FOCUSED_COLUMN_KEY, columnId);
-    }
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'QuotaExceededError') {
-      console.error('LocalStorage quota exceeded while saving focused column:', error);
-    } else {
-      console.error('Failed to save focused column:', error);
-    }
-  }
-}
-
-// Collapsed columns storage
-
-const COLLAPSED_COLUMNS_KEY = 'phishmonger-collapsed-columns';
-
-/**
- * Load collapsed columns from LocalStorage
- * Returns empty set if no columns are collapsed or if the stored value is invalid
- */
-export function loadCollapsedColumns(): Set<ColumnID> {
-  try {
-    const saved = localStorage.getItem(COLLAPSED_COLUMNS_KEY);
-    if (!saved) {
-      return new Set<ColumnID>();
-    }
-    // Parse and validate each column ID
-    const parsed = JSON.parse(saved);
-    if (!Array.isArray(parsed)) {
-      return new Set<ColumnID>();
-    }
-    const validColumns = new Set<ColumnID>();
-    for (const id of parsed) {
-      if (VALID_COLUMN_IDS.has(id)) {
-        validColumns.add(id as ColumnID);
-      }
-    }
-    return validColumns;
-  } catch (error) {
-    console.error('Failed to load collapsed columns:', error);
-    return new Set<ColumnID>();
-  }
-}
-
-/**
- * Save collapsed columns to LocalStorage
- * Removes key if set is empty
- */
-export function saveCollapsedColumns(columns: Set<ColumnID>): void {
-  try {
-    if (columns.size === 0) {
-      localStorage.removeItem(COLLAPSED_COLUMNS_KEY);
-    } else {
-      localStorage.setItem(COLLAPSED_COLUMNS_KEY, JSON.stringify(Array.from(columns)));
-    }
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'QuotaExceededError') {
-      console.error('LocalStorage quota exceeded while saving collapsed columns:', error);
-    } else {
-      console.error('Failed to save collapsed columns:', error);
-    }
-  }
-}
-
 // Campaign storage
 
 const CAMPAIGNS_KEY = 'phishmonger-campaigns';
@@ -430,6 +331,3 @@ export const saveCampaigns = (campaigns: Campaign[]): void => {
   }
 };
 
-// Backward compatibility aliases (deprecated)
-export const loadMetadata = loadPhishMetadata;
-export const saveMetadata = savePhishMetadata;

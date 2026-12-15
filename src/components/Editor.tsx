@@ -23,7 +23,7 @@ export function Editor({ content = '', onUpdate }: EditorProps) {
     content,
     editorProps: {
       attributes: {
-        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl focus:outline-none max-w-none',
+        class: 'prose focus:outline-none max-w-none',
       },
       handlePaste: (view, event) => {
         event.preventDefault()
@@ -51,6 +51,7 @@ export function Editor({ content = '', onUpdate }: EditorProps) {
     <div className="editor-container">
       <div className="editor-toolbar">
         <button
+          type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
           disabled={!editor.can().chain().focus().toggleBold().run()}
           className={`toolbar-btn ${editor.isActive('bold') ? 'is-active' : ''}`}
@@ -58,6 +59,7 @@ export function Editor({ content = '', onUpdate }: EditorProps) {
           Bold
         </button>
         <button
+          type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
           disabled={!editor.can().chain().focus().toggleItalic().run()}
           className={`toolbar-btn ${editor.isActive('italic') ? 'is-active' : ''}`}
@@ -65,6 +67,7 @@ export function Editor({ content = '', onUpdate }: EditorProps) {
           Italic
         </button>
         <button
+          type="button"
           onClick={() => editor.chain().focus().toggleLink({ href: prompt('Enter URL:') || '' }).run()}
           disabled={!editor.can().chain().focus().toggleLink({ href: '' }).run()}
           className={`toolbar-btn ${editor.isActive('link') ? 'is-active' : ''}`}

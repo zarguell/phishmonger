@@ -1,116 +1,97 @@
 import type { ScoringData } from '../types/scoring'
 import { calculateDifficulty, getDifficultyBadge } from '../utils/scoring'
 
-interface ScoringPanelProps {
+interface NistScorePanelProps {
   scoring: ScoringData
   onUpdate: (updates: Partial<ScoringData>) => void
-  showBadge?: boolean
-  onBadgeToggle?: (show: boolean) => void
+  showBadge: boolean
+  onBadgeToggle: (show: boolean) => void
 }
 
-export function ScoringPanel({ scoring, onUpdate, showBadge = true, onBadgeToggle }: ScoringPanelProps) {
+export function NistScorePanel({ scoring, onUpdate, showBadge, onBadgeToggle }: NistScorePanelProps) {
   const difficulty = calculateDifficulty(scoring)
   const badge = getDifficultyBadge(difficulty)
+  const totalCues = scoring.visualCues + scoring.languageCues
 
-  // Counter widget component
-  const Counter = ({ value, label, onChange }: { value: number, label: string, onChange: (val: number) => void }) => (
-    <div className="counter-widget">
-      <label className="counter-label">{label}</label>
-      <div className="counter-controls">
-        <button
-          type="button"
-          className="counter-btn counter-btn-decrement"
-          onClick={() => onChange(Math.max(0, value - 1))}
-          aria-label={`Decrement ${label}`}
-        >
-          −
-        </button>
-        <span className="counter-value">{value}</span>
-        <button
-          type="button"
-          className="counter-btn counter-btn-increment"
-          onClick={() => onChange(value + 1)}
-          aria-label={`Increment ${label}`}
-        >
-          +
-        </button>
-      </div>
-    </div>
-  )
+  const zoneClass = difficulty === 'hard' ? 'hard' : difficulty === 'easy' ? 'easy' : ''
 
   return (
-    <div className="scoring-panel">
-      <h2>NIST Phish Scale</h2>
-
-      {/* Score Display */}
-      <div className="score-display">
-        <div className="score-badge" style={{ backgroundColor: badge.color }}>
-          {badge.letter}
+    <section className="insp-section">
+      <div className="insp-head">
+        <span className="label-mono">NIST Phish Scale</span>
+        <span className="count">Cues + premise</span>
+      </div>
+      <div className="score-card">
+        <div className="score-top">
+          <div className={`score-letter ${zoneClass}`}>{badge.letter}</div>
+          <div>
+            <div className="score-zone">{badge.label}</div>
+            <div className="score-sub">
+              {totalCues} {totalCues === 1 ? 'cue' : 'cues'} · premise alignment {scoring.premiseAlignment} / 5
+            </div>
+          </div>
         </div>
-        <div className="score-breakdown">
+        <div className="score-rows">
           <div className="score-row">
-            <span>Premise Alignment:</span>
-            <strong>{scoring.premiseAlignment}</strong>
+            <span className="score-row-label">Visual cues</span>
+            <div className="stepper">
+              <button
+                type="button"
+                onClick={() => onUpdate({ visualCues: Math.max(0, scoring.visualCues - 1) })}
+                aria-label="Decrement Visual Cues"
+              >−</button>
+              <b>{scoring.visualCues}</b>
+              <button
+                type="button"
+                onClick={() => onUpdate({ visualCues: scoring.visualCues + 1 })}
+                aria-label="Increment Visual Cues"
+              >+</button>
+            </div>
           </div>
           <div className="score-row">
-            <span>Cues (Visual + Language):</span>
-            <strong>{scoring.visualCues} + {scoring.languageCues} = {scoring.visualCues + scoring.languageCues}</strong>
+            <span className="score-row-label">Language cues</span>
+            <div className="stepper">
+              <button
+                type="button"
+                onClick={() => onUpdate({ languageCues: Math.max(0, scoring.languageCues - 1) })}
+                aria-label="Decrement Language Cues"
+              >−</button>
+              <b>{scoring.languageCues}</b>
+              <button
+                type="button"
+                onClick={() => onUpdate({ languageCues: scoring.languageCues + 1 })}
+                aria-label="Increment Language Cues"
+              >+</button>
+            </div>
           </div>
-          <div className="score-row score-total">
-            <span>Difficulty Zone:</span>
-            <strong>{badge.label}</strong>
+          <div>
+            <div className="score-row">
+              <span className="score-row-label">Premise alignment</span>
+              <span className="slider-value">{scoring.premiseAlignment}</span>
+            </div>
+            <div className="slider-line">
+              <input
+                type="range"
+                min="1"
+                max="5"
+                step="1"
+                value={scoring.premiseAlignment}
+                onChange={(e) => onUpdate({ premiseAlignment: Number(e.target.value) })}
+                aria-label="Premise alignment"
+              />
+            </div>
+            <div className="slider-scale"><span>1 · weak premise</span><span>5 · strong premise</span></div>
           </div>
         </div>
       </div>
-
-      {/* Input Controls */}
-      <div className="scoring-controls">
-        <Counter
-          label="Visual Cues"
-          value={scoring.visualCues}
-          onChange={(val) => onUpdate({ visualCues: val })}
+      <label className="check-row">
+        <input
+          type="checkbox"
+          checked={showBadge}
+          onChange={(e) => onBadgeToggle(e.target.checked)}
         />
-
-        <Counter
-          label="Language Cues"
-          value={scoring.languageCues}
-          onChange={(val) => onUpdate({ languageCues: val })}
-        />
-
-        <div className="slider-widget">
-          <label className="slider-label">Premise Alignment</label>
-          <div className="slider-controls">
-            <input
-              type="range"
-              min="1"
-              max="5"
-              step="1"
-              value={scoring.premiseAlignment}
-              onChange={(e) => onUpdate({ premiseAlignment: Number(e.target.value) })}
-              className="premise-slider"
-              aria-label="Premise alignment"
-            />
-            <div className="slider-value">{scoring.premiseAlignment}</div>
-          </div>
-          <div className="slider-labels">
-            <span>Low (1)</span>
-            <span>High (5)</span>
-          </div>
-        </div>
-
-        {/* Badge Toggle */}
-        <div className="badge-toggle">
-          <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={showBadge}
-              onChange={(e) => onBadgeToggle?.(e.target.checked)}
-              style={{ width: '18px', height: '18px' }}
-            />
-            <span>Show badge on exported slide</span>
-          </label>
-        </div>
-      </div>
-    </div>
+        Show difficulty badge on exported slide
+      </label>
+    </section>
   )
 }

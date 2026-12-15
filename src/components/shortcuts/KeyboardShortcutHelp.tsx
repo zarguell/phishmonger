@@ -6,145 +6,59 @@ interface KeyboardShortcutHelpProps {
   onClose: () => void
 }
 
+const GROUPS: { title: string; rows: { keys: string | string[]; desc: string }[] }[] = [
+  {
+    title: 'General',
+    rows: [
+      { keys: 'F1', desc: 'Open keyboard shortcuts help' },
+      { keys: 'Escape', desc: 'Close modals / cancel actions' },
+    ],
+  },
+  {
+    title: 'Editing',
+    rows: [
+      { keys: ['Ctrl', 'Z'], desc: 'Undo annotation edits' },
+      { keys: ['Ctrl', 'Shift', 'Z'], desc: 'Redo annotation edits' },
+      { keys: ['Ctrl', 'Y'], desc: 'Redo annotation edits' },
+      { keys: ['Ctrl', 'B'], desc: 'Bold text (rich text mode)' },
+      { keys: ['Ctrl', 'I'], desc: 'Italic text (rich text mode)' },
+    ],
+  },
+]
+
 const KeyboardShortcutHelp: React.FC<KeyboardShortcutHelpProps> = ({ isOpen, onClose }) => {
-  // Handle Escape key to close modal
   useEffect(() => {
     if (!isOpen) return
-
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose()
-      }
+      if (event.key === 'Escape') onClose()
     }
-
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, onClose])
 
-  // Handle click outside modal to close
-  const handleBackdropClick = (event: React.MouseEvent) => {
-    if (event.target === event.currentTarget) {
-      onClose()
-    }
-  }
-
   if (!isOpen) return null
 
-  const modalStyle: React.CSSProperties = {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1000,
-    padding: '20px'
-  }
-
-  const modalContentStyle: React.CSSProperties = {
-    backgroundColor: 'white',
-    borderRadius: '8px',
-    boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
-    maxWidth: '500px',
-    width: '100%',
-    maxHeight: '80vh',
-    overflow: 'auto',
-    position: 'relative'
-  }
-
-  const headerStyle: React.CSSProperties = {
-    padding: '20px 24px 16px',
-    borderBottom: '1px solid #e9ecef',
-    margin: 0
-  }
-
-  const titleStyle: React.CSSProperties = {
-    margin: 0,
-    fontSize: '18px',
-    fontWeight: '600',
-    color: '#212529'
-  }
-
-  const sectionStyle: React.CSSProperties = {
-    padding: '16px 24px'
-  }
-
-  const sectionTitleStyle: React.CSSProperties = {
-    margin: '0 0 12px 0',
-    fontSize: '14px',
-    fontWeight: '600',
-    color: '#495057',
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px'
-  }
-
-  const shortcutRowStyle: React.CSSProperties = {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '8px 0',
-    borderBottom: '1px solid #f8f9fa'
-  }
-
-  const shortcutRowLastStyle: React.CSSProperties = {
-    ...shortcutRowStyle,
-    borderBottom: 'none'
-  }
-
-  const descriptionStyle: React.CSSProperties = {
-    fontSize: '14px',
-    color: '#6c757d',
-    margin: 0
-  }
-
   return (
-    <div style={modalStyle} onClick={handleBackdropClick}>
-      <div style={modalContentStyle}>
-        <div style={headerStyle}>
-          <h2 style={titleStyle}>Keyboard Shortcuts</h2>
+    <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="modal modal-sm" role="dialog" aria-label="Keyboard shortcuts">
+        <div className="modal-head">
+          <h2>Keyboard shortcuts</h2>
+          <button className="icon-btn" onClick={onClose} aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l8 8M11 3l-8 8" /></svg>
+          </button>
         </div>
-
-        <div style={sectionStyle}>
-          <h3 style={sectionTitleStyle}>General</h3>
-          <div style={shortcutRowStyle}>
-            <ShortcutKey keys="F1" />
-            <p style={descriptionStyle}>Open keyboard shortcuts help</p>
-          </div>
-          <div style={shortcutRowLastStyle}>
-            <ShortcutKey keys="Escape" />
-            <p style={descriptionStyle}>Close modals / cancel actions</p>
-          </div>
-        </div>
-
-        <div style={sectionStyle}>
-          <h3 style={sectionTitleStyle}>Editing</h3>
-          <div style={shortcutRowStyle}>
-            <ShortcutKey keys={['Ctrl', 'Z']} />
-            <p style={descriptionStyle}>Undo annotation edits</p>
-          </div>
-          <div style={shortcutRowStyle}>
-            <ShortcutKey keys={['Ctrl', 'Shift', 'Z']} />
-            <p style={descriptionStyle}>Redo annotation edits</p>
-          </div>
-          <div style={shortcutRowStyle}>
-            <ShortcutKey keys={['Ctrl', 'Y']} />
-            <p style={descriptionStyle}>Redo annotation edits</p>
-          </div>
-          <div style={shortcutRowLastStyle}>
-            <ShortcutKey keys={['Ctrl', 'B']} />
-            <p style={descriptionStyle}>Bold text (rich text mode)</p>
-          </div>
-        </div>
-
-        <div style={sectionStyle}>
-          <h3 style={sectionTitleStyle}>Formatting</h3>
-          <div style={shortcutRowLastStyle}>
-            <ShortcutKey keys={['Ctrl', 'I']} />
-            <p style={descriptionStyle}>Italic text (rich text mode)</p>
-          </div>
+        <div className="modal-body" style={{ padding: 0 }}>
+          {GROUPS.map(group => (
+            <div className="shortcut-section" key={group.title}>
+              <h3>{group.title}</h3>
+              {group.rows.map(row => (
+                <div className="shortcut-row" key={row.desc + String(row.keys)}>
+                  <p className="shortcut-desc">{row.desc}</p>
+                  <ShortcutKey keys={row.keys} />
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </div>

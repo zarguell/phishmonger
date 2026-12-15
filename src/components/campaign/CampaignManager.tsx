@@ -1,503 +1,240 @@
-import { useState, useMemo } from 'react';
-import { Campaign, CampaignInput } from '../../types/campaign';
-import { CampaignCard } from './CampaignCard';
-import { downloadCampaignICal } from '../../utils/icalExport';
-import { SAMPLE_CAMPAIGN } from '../../data/sampleCampaign';
+import { useState, useMemo, useEffect } from 'react'
+import type { Campaign, CampaignInput } from '../../types/campaign'
+import { CampaignCard } from './CampaignCard'
+import { downloadCampaignICal } from '../../utils/icalExport'
+import { SAMPLE_CAMPAIGN } from '../../data/sampleCampaign'
 
 interface CampaignManagerProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onEditCampaign: (campaign: Campaign) => void;
-  onCarousel?: (campaign: Campaign) => void;
-  onImportClick?: () => void;
-  campaigns: Campaign[];
-  addCampaign: (input: CampaignInput) => Promise<Campaign>;
-  deleteCampaign: (id: string) => Promise<void>;
+  onEditCampaign: (campaign: Campaign) => void
+  onNewPhish: () => void
+  onCarousel?: (campaign: Campaign) => void
+  onImportClick: () => void
+  campaigns: Campaign[]
+  addCampaign: (input: CampaignInput) => Promise<Campaign>
+  deleteCampaign: (id: string) => Promise<void>
 }
 
-export function CampaignManager({ isOpen, onClose, onEditCampaign, onCarousel, onImportClick, campaigns, addCampaign, deleteCampaign }: CampaignManagerProps) {
-  const [searchQuery, setSearchQuery] = useState('');
+export function CampaignManager({
+  onEditCampaign,
+  onNewPhish,
+  onCarousel,
+  onImportClick,
+  campaigns,
+  addCampaign,
+  deleteCampaign,
+}: CampaignManagerProps) {
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [createForm, setCreateForm] = useState({ name: '', description: '' })
+  const [createErrors, setCreateErrors] = useState<{ name?: string }>({})
 
-  // Create modal state
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [createForm, setCreateForm] = useState({ name: '', description: '' });
-  const [createErrors, setCreateErrors] = useState<{ name?: string }>({});
-
-  // Filter campaigns based on search query
-  const filteredCampaigns = useMemo(() => {
-    if (!searchQuery.trim()) {
-      return campaigns;
+  useEffect(() => {
+    if (!showCreateModal) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowCreateModal(false)
     }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [showCreateModal])
 
-    const query = searchQuery.toLowerCase().trim();
+  const filteredCampaigns = useMemo(() => {
+    if (!searchQuery.trim()) return campaigns
+    const query = searchQuery.toLowerCase().trim()
     return campaigns.filter(campaign =>
       campaign.name.toLowerCase().includes(query) ||
       campaign.description.toLowerCase().includes(query)
-    );
-  }, [campaigns, searchQuery]);
-
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
+    )
+  }, [campaigns, searchQuery])
 
   const handleDelete = (campaign: Campaign): void => {
     if (window.confirm(`Delete "${campaign.name}"? This action cannot be undone.`)) {
-      deleteCampaign(campaign.id);
+      deleteCampaign(campaign.id)
     }
-  };
+  }
 
   const handleExport = (campaign: Campaign) => {
-    const jsonString = JSON.stringify(campaign, null, 2);
-    const blob = new Blob([jsonString], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${campaign.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
-  };
+    const jsonString = JSON.stringify(campaign, null, 2)
+    const blob = new Blob([jsonString], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${campaign.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()}.json`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
 
   const handleExportICal = (campaign: Campaign) => {
-    // Check if campaign has any phishes with scheduled dates
-    const scheduledPhishes = campaign.campaignPhishes.filter(phish => phish.scheduledDate);
-
+    const scheduledPhishes = campaign.campaignPhishes.filter(phish => phish.scheduledDate)
     if (scheduledPhishes.length === 0) {
-      alert('This campaign has no scheduled phishes. Add dates to phishes in the campaign editor before exporting to calendar.');
-      return;
+      window.alert('This campaign has no scheduled phishes. Add dates to phishes in the campaign editor first.')
+      return
     }
-
     try {
-      downloadCampaignICal(campaign);
+      downloadCampaignICal(campaign)
     } catch (error) {
-      console.error('Failed to export iCal:', error);
+      console.error('Failed to export iCal:', error)
     }
-  };
+  }
 
   const handleCreateClick = () => {
-    setShowCreateModal(true);
-    setCreateForm({ name: '', description: '' });
-    setCreateErrors({});
-  };
+    setShowCreateModal(true)
+    setCreateForm({ name: '', description: '' })
+    setCreateErrors({})
+  }
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
+    const errors: { name?: string } = {}
+    if (!createForm.name.trim()) errors.name = 'Campaign name is required'
+    setCreateErrors(errors)
+    if (Object.keys(errors).length > 0) return
 
-    // Validate
-    const errors: { name?: string } = {};
-    if (!createForm.name.trim()) {
-      errors.name = 'Campaign name is required';
-    }
-
-    setCreateErrors(errors);
-
-    if (Object.keys(errors).length > 0) {
-      return;
-    }
-
-    // Create campaign
     await addCampaign({
       name: createForm.name.trim(),
       description: createForm.description.trim(),
       campaignPhishes: [],
-    });
-
-    // Reset and close
-    setCreateForm({ name: '', description: '' });
-    setShowCreateModal(false);
-  };
-
-  const handleCreateCancel = () => {
-    setShowCreateModal(false);
-    setCreateForm({ name: '', description: '' });
-    setCreateErrors({});
-  };
+    })
+    setCreateForm({ name: '', description: '' })
+    setShowCreateModal(false)
+  }
 
   const handleLoadSample = async () => {
-    // Check if sample campaign already exists
     const existing = campaigns.find((c: Campaign) =>
       c.name === SAMPLE_CAMPAIGN.name ||
       c.name.includes('Sample Campaign') ||
       c.name.includes('Demo')
-    );
-
+    )
     if (existing) {
-      alert('Sample campaign already loaded. Edit the existing one or delete it first.');
-      return;
+      window.alert('Sample campaign already loaded. Edit the existing one or delete it first.')
+      return
     }
-
-    // Use existing addCampaign function
     await addCampaign({
       name: SAMPLE_CAMPAIGN.name,
       description: SAMPLE_CAMPAIGN.description,
       campaignPhishes: SAMPLE_CAMPAIGN.campaignPhishes,
-    });
-  };
-
-  if (!isOpen) return null;
+    })
+  }
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 50,
-      }}
-      onClick={handleBackdropClick}
-    >
-      <div
-        style={{
-          backgroundColor: 'white',
-          borderRadius: '12px',
-          width: '90%',
-          maxWidth: '960px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            padding: '24px',
-            borderBottom: '1px solid #e1e5e9',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <h2 style={{ margin: 0, fontSize: '24px', fontWeight: '600' }}>
-            Campaigns
-          </h2>
-          <button
-            onClick={onClose}
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: '24px',
-              cursor: 'pointer',
-              color: '#666',
-              padding: '4px',
-            }}
-          >
-            ×
-          </button>
+    <>
+      <div className="campaigns-wrap">
+        <div className="campaigns-head">
+          <div>
+            <h1>Campaigns</h1>
+            <p>Group phishing exercises into scheduled training campaigns.</p>
+          </div>
+          <div className="campaigns-head-actions">
+            <button type="button" className="btn" onClick={onImportClick}>Import</button>
+            <button type="button" className="btn" onClick={handleLoadSample}>Load sample</button>
+            <button type="button" className="btn" onClick={onNewPhish}>New phish</button>
+            <button type="button" className="btn btn-dark" onClick={handleCreateClick}>
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M6.5 1.5v10M1.5 6.5h10" /></svg>
+              New campaign
+            </button>
+          </div>
         </div>
 
-        {/* Filter bar */}
-        <div
-          style={{
-            padding: '20px 24px',
-            borderBottom: '1px solid #e1e5e9',
-            display: 'flex',
-            gap: '16px',
-            alignItems: 'center',
-          }}
-        >
-          <div style={{ flex: 1 }}>
+        <div className="campaigns-bar">
+          <label className="search">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="6" cy="6" r="4.2" /><path d="M9.2 9.2 12.5 12.5" strokeLinecap="round" /></svg>
             <input
               type="text"
-              placeholder="Search campaigns..."
+              placeholder="Search campaigns"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                border: '1px solid #d1d5db',
-                borderRadius: '6px',
-                fontSize: '14px',
-              }}
             />
-          </div>
-          <button
-            onClick={handleCreateClick}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#0066cc',
-              color: 'white',
-              border: 'none',
-              borderRadius: '6px',
-              fontSize: '14px',
-              fontWeight: '500',
-              cursor: 'pointer',
-            }}
-          >
-            Create New Campaign
-          </button>
-          <button
-            onClick={onImportClick}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#f8f9fa',
-              color: '#6c757d',
-              border: '1px solid #6c757d',
-              borderRadius: '6px',
-              fontSize: '14px',
-              fontWeight: '500',
-              cursor: 'pointer',
-            }}
-          >
-            Import
-          </button>
-          <button
-            onClick={handleLoadSample}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#8b5cf6',
-              color: 'white',
-              border: 'none',
-              borderRadius: '6px',
-              fontSize: '14px',
-              fontWeight: '500',
-              cursor: 'pointer',
-            }}
-          >
-            Load Sample Campaign
-          </button>
-          <button
-            onClick={() => {
-              onClose();
-              // Note: User can now create a new phish in the editor
-            }}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#28a745',
-              color: 'white',
-              border: 'none',
-              borderRadius: '6px',
-              fontSize: '14px',
-              fontWeight: '500',
-              cursor: 'pointer',
-            }}
-          >
-            New Phish
-          </button>
+          </label>
+          <span className="campaigns-count">
+            {filteredCampaigns.length} {filteredCampaigns.length === 1 ? 'CAMPAIGN' : 'CAMPAIGNS'}
+          </span>
         </div>
 
-        {/* Content area */}
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: '24px',
-          }}
-        >
-          {filteredCampaigns.length > 0 ? (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(1, 1fr)',
-                gap: '16px',
-              }}
-            >
-              {filteredCampaigns.map((campaign) => (
-                <CampaignCard
-                  key={campaign.id}
-                  campaign={campaign}
-                  onEdit={() => onEditCampaign(campaign)}
-                  onDelete={() => handleDelete(campaign)}
-                  onExport={() => handleExport(campaign)}
-                  onExportICal={() => handleExportICal(campaign)}
-                  onViewCarousel={onCarousel ? () => onCarousel(campaign) : undefined}
-                />
-              ))}
+        {filteredCampaigns.length > 0 ? (
+          <div className="camp-list">
+            {filteredCampaigns.map(campaign => (
+              <CampaignCard
+                key={campaign.id}
+                campaign={campaign}
+                onEdit={() => onEditCampaign(campaign)}
+                onDelete={() => handleDelete(campaign)}
+                onExport={() => handleExport(campaign)}
+                onExportICal={() => handleExportICal(campaign)}
+                onViewCarousel={onCarousel ? () => onCarousel(campaign) : undefined}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <div className="empty-state-title">
+              {searchQuery.trim() ? 'No campaigns found' : 'No campaigns yet'}
             </div>
-          ) : (
-            <div
-              style={{
-                textAlign: 'center',
-                padding: '60px 20px',
-                color: '#666',
-              }}
-            >
-              <div style={{ fontSize: '48px', marginBottom: '16px' }}>📁</div>
-              <div style={{ fontSize: '18px', marginBottom: '8px', fontWeight: '600' }}>
-                {searchQuery.trim() ? 'No campaigns found' : 'No campaigns yet'}
-              </div>
-              <div style={{ fontSize: '14px', marginBottom: '24px' }}>
-                {searchQuery.trim()
-                  ? 'Try adjusting your search criteria.'
-                  : 'Create campaigns to organize your phishing exercises'}
-              </div>
-              {!searchQuery.trim() && (
-                <button
-                  onClick={handleCreateClick}
-                  style={{
-                    padding: '10px 20px',
-                    backgroundColor: '#0066cc',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '6px',
-                    fontSize: '14px',
-                    fontWeight: '500',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Create your first campaign
-                </button>
-              )}
+            <div className="empty-state-sub">
+              {searchQuery.trim()
+                ? 'Try adjusting your search criteria.'
+                : 'Create campaigns to organize your phishing exercises.'}
             </div>
-          )}
-        </div>
+            {!searchQuery.trim() && (
+              <button type="button" className="btn btn-dark" onClick={handleCreateClick}>
+                Create your first campaign
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Create Campaign Modal */}
       {showCreateModal && (
         <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 60,
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              handleCreateCancel();
-            }
-          }}
+          className="modal-backdrop top"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowCreateModal(false) }}
         >
-          <div
-            style={{
-              backgroundColor: 'white',
-              borderRadius: '8px',
-              padding: '24px',
-              maxWidth: '500px',
-              width: '90%',
-              maxHeight: '90vh',
-              overflow: 'auto',
-              boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-            }}
-          >
-            <h2 style={{ marginTop: 0, marginBottom: '20px', fontSize: '20px', fontWeight: '600' }}>
-              Create New Campaign
-            </h2>
-
+          <div className="modal modal-sm" role="dialog" aria-label="Create campaign">
+            <div className="modal-head">
+              <h2>New campaign</h2>
+              <button type="button" className="icon-btn" onClick={() => setShowCreateModal(false)} aria-label="Close">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l8 8M11 3l-8 8" /></svg>
+              </button>
+            </div>
             <form onSubmit={handleCreateSubmit}>
-              {/* Name Field */}
-              <div style={{ marginBottom: '16px' }}>
-                <label
-                  htmlFor="campaign-name"
-                  style={{
-                    display: 'block',
-                    marginBottom: '4px',
-                    fontWeight: 'bold',
-                    fontSize: '14px',
-                  }}
-                >
-                  Campaign Name <span style={{ color: 'red' }}>*</span>
-                </label>
-                <input
-                  type="text"
-                  id="campaign-name"
-                  value={createForm.name}
-                  onChange={(e) => {
-                    setCreateForm({ ...createForm, name: e.target.value });
-                    if (createErrors.name) {
-                      setCreateErrors({});
-                    }
-                  }}
-                  placeholder="e.g., Q1 Security Training"
-                  style={{
-                    width: '100%',
-                    padding: '8px',
-                    border: `1px solid ${createErrors.name ? 'red' : '#ccc'}`,
-                    borderRadius: '4px',
-                    fontSize: '14px',
-                    boxSizing: 'border-box',
-                  }}
-                />
-                {createErrors.name && (
-                  <div style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>{createErrors.name}</div>
-                )}
+              <div className="modal-body">
+                <div className="modal-stack">
+                  <div className="field">
+                    <label htmlFor="campaign-name">Campaign name <span className="required">*</span></label>
+                    <input
+                      type="text"
+                      id="campaign-name"
+                      className={`input ${createErrors.name ? 'input-error' : ''}`}
+                      value={createForm.name}
+                      onChange={(e) => {
+                        setCreateForm({ ...createForm, name: e.target.value })
+                        if (createErrors.name) setCreateErrors({})
+                      }}
+                      placeholder="e.g., Q1 Security Training"
+                    />
+                    {createErrors.name && <div className="field-error">{createErrors.name}</div>}
+                  </div>
+                  <div className="field">
+                    <label htmlFor="campaign-description">Description</label>
+                    <textarea
+                      id="campaign-description"
+                      className="textarea"
+                      value={createForm.description}
+                      onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
+                      placeholder="Optional description of this campaign..."
+                      rows={3}
+                    />
+                  </div>
+                </div>
               </div>
-
-              {/* Description Field */}
-              <div style={{ marginBottom: '24px' }}>
-                <label
-                  htmlFor="campaign-description"
-                  style={{
-                    display: 'block',
-                    marginBottom: '4px',
-                    fontWeight: 'bold',
-                    fontSize: '14px',
-                  }}
-                >
-                  Description
-                </label>
-                <textarea
-                  id="campaign-description"
-                  value={createForm.description}
-                  onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
-                  placeholder="Optional description of this campaign..."
-                  rows={4}
-                  style={{
-                    width: '100%',
-                    padding: '8px',
-                    border: '1px solid #ccc',
-                    borderRadius: '4px',
-                    fontSize: '14px',
-                    boxSizing: 'border-box',
-                    fontFamily: 'inherit',
-                    resize: 'vertical',
-                  }}
-                />
-              </div>
-
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                <button
-                  type="button"
-                  onClick={handleCreateCancel}
-                  style={{
-                    padding: '8px 16px',
-                    border: '1px solid #ccc',
-                    borderRadius: '4px',
-                    backgroundColor: 'white',
-                    cursor: 'pointer',
-                    fontSize: '14px',
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={!createForm.name.trim()}
-                  style={{
-                    padding: '8px 16px',
-                    border: 'none',
-                    borderRadius: '4px',
-                    backgroundColor: !createForm.name.trim() ? '#ccc' : '#0066cc',
-                    color: 'white',
-                    cursor: !createForm.name.trim() ? 'not-allowed' : 'pointer',
-                    fontSize: '14px',
-                  }}
-                >
-                  Create
-                </button>
+              <div className="modal-foot">
+                <button type="button" className="btn" onClick={() => setShowCreateModal(false)}>Cancel</button>
+                <button type="submit" className="btn btn-dark" disabled={!createForm.name.trim()}>Create</button>
               </div>
             </form>
           </div>
         </div>
       )}
-    </div>
-  );
+    </>
+  )
 }

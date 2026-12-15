@@ -1,5 +1,6 @@
 import type { Annotation } from '../../types/annotations'
 import { AnnotationCard } from '../annotation/AnnotationCard'
+import { getOrderedAnnotationIds } from '../../utils/lures'
 
 interface AnnotationColumnProps {
   annotations: Record<string, Annotation>
@@ -8,36 +9,22 @@ interface AnnotationColumnProps {
 }
 
 export function AnnotationColumn({ annotations, arrowStyle = 'classic', showTags = true }: AnnotationColumnProps) {
-  const hasAnnotations = Object.keys(annotations).length > 0
+  const ids = getOrderedAnnotationIds(annotations)
 
-  if (!hasAnnotations) {
+  if (ids.length === 0) {
     return (
       <div className="annotation-column">
-        <div className="ghost-card">
-          No annotations yet. Switch to Edit Mode to highlight lures.
-        </div>
+        <div className="ghost-card">No annotations yet. Highlight lures in Edit Mode to add them.</div>
       </div>
     )
   }
 
-  // Sort by manualY first, then createdAt
-  const sortedAnnotations = Object.values(annotations).sort((a, b) => {
-    const aY = a.manualY ?? Infinity
-    const bY = b.manualY ?? Infinity
-
-    if (aY !== Infinity && bY !== Infinity) {
-      return aY - bY
-    }
-
-    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-  })
-
   return (
     <div className="annotation-column">
-      {sortedAnnotations.map((annotation, index) => (
+      {ids.map((id, index) => (
         <AnnotationCard
-          key={annotation.lureId}
-          annotation={annotation}
+          key={id}
+          annotation={annotations[id]}
           annotationNumber={index + 1}
           arrowStyle={arrowStyle}
           showTags={showTags}

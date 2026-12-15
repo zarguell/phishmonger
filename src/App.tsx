@@ -1,21 +1,15 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { HTMLInput } from './components/HTMLInput'
 import { Editor } from './components/Editor'
-import type { InputMode } from './components/ModeToggle'
-import { Preview } from './components/Preview'
-import { LureList } from './components/LureList'
-import { ScoringPanel } from './components/ScoringPanel'
-import { ProjectSettings } from './components/ProjectSettings'
+import type { InputMode } from './types/phish'
+import { EmailPreview } from './components/EmailPreview'
+import { LureInspector } from './components/LureInspector'
+import { NistScorePanel } from './components/ScoringPanel'
+import { ProjectSettingsModal } from './components/ProjectSettings'
+import { EmailFontPicker } from './components/EmailFontPicker'
 import { TechniqueLibrary } from './components/library/TechniqueLibrary'
-import { SlideWrapper } from './components/preview/SlideWrapper'
-import { EmailColumn } from './components/preview/EmailColumn'
-import { AnnotationColumn } from './components/preview/AnnotationColumn'
-import { ExportButton } from './components/export/ExportButton'
-import { ArrowStyleSelector } from './components/visualizer/ArrowStyleSelector'
-import { LayoutTemplateSelector, type LayoutTemplate } from './components/visualizer/LayoutTemplateSelector'
-import { AspectRatioSelector, type AspectRatio } from './components/visualizer/AspectRatioSelector'
-import { VisibilityToggles } from './components/visualizer/VisibilityToggles'
+import { SlidePreviewView } from './components/preview/SlidePreviewView'
 import { useUndoRedo } from './hooks/useUndoRedo'
 import { useCustomTechniques } from './hooks/useCustomTechniques'
 import { useCampaigns } from './hooks/useCampaigns'
@@ -30,11 +24,23 @@ import type { ScoringData } from './types/scoring'
 import type { ProjectMetadata } from './types/project'
 import type { Campaign, CampaignPhish } from './types/campaign'
 import type { Phish } from './types/phish'
-import type { ColumnID } from './types/columns'
-import { loadAnnotations, saveAnnotations, loadScoring, saveScoring, loadPhishMetadata, savePhishMetadata, exportProjectJSON, downloadProjectJSON, hasExistingPhishData, loadFocusedColumn, saveFocusedColumn, loadCollapsedColumns, saveCollapsedColumns } from './utils/storage'
+import type { AspectRatio, LayoutTemplate } from './types/visualizer'
+import { DEFAULT_EMAIL_FONT } from './utils/fonts'
+import { getOrderedAnnotationIds } from './utils/lures'
+import {
+  loadAnnotations,
+  saveAnnotations,
+  loadScoring,
+  saveScoring,
+  loadPhishMetadata,
+  savePhishMetadata,
+  exportProjectJSON,
+  downloadProjectJSON,
+} from './utils/storage'
 import type { ProjectJSON } from './utils/storage'
 import { initializeSchema } from './utils/schemaVersion'
 import { getStoragePercentage, isStorageNearQuota } from './utils/storageQuota'
+import { SAMPLE_CAMPAIGN } from './data/sampleCampaign'
 import './index.css'
 
 const STORAGE_KEY = 'phishmonger-html-source'
@@ -43,83 +49,48 @@ const ARROW_STYLE_KEY = 'phishmonger-arrow-style'
 const LAYOUT_TEMPLATE_KEY = 'phishmonger-layout-template'
 const SHOW_TAGS_KEY = 'phishmonger-show-tags'
 const SHOW_BADGE_KEY = 'phishmonger-show-badge'
+const ASPECT_RATIO_KEY = 'phishmonger-aspect-ratio'
 
-/**
- * Merge custom techniques from imported phish with existing local techniques
- *
- * Strategy:
- * - If imported technique ID doesn't exist locally, add it
- * - If imported technique ID exists locally, keep the newer one (based on createdAt timestamp)
- * - This allows sharing techniques across phishes without data loss
- *
- * @param existing - Existing custom techniques from LocalStorage
- * @param imported - Custom techniques from imported phish JSON
- * @returns Merged custom techniques
- */
+type WorkspaceView = 'editor' | 'slide' | 'campaigns'
+
+function readCreatedAt(value: unknown): number {
+  if (value && typeof value === 'object' && 'createdAt' in value && typeof value.createdAt === 'string') {
+    return new Date(value.createdAt).getTime()
+  }
+  return 0
+}
+
 function mergeCustomTechniques(
-  existing: Record<string, any>,
-  imported: Record<string, any>
-): Record<string, any> {
+  existing: Record<string, unknown>,
+  imported: Record<string, unknown>
+): Record<string, unknown> {
   const merged = { ...existing }
-
   for (const [id, importedTechnique] of Object.entries(imported)) {
-    const existingTechnique = merged[id]
-
-    if (!existingTechnique) {
-      // Add new technique
+    if (!merged[id]) {
       merged[id] = importedTechnique
-    } else {
-      // Keep the newer version based on createdAt timestamp
-      const importedTime = new Date(importedTechnique.createdAt).getTime()
-      const existingTime = new Date(existingTechnique.createdAt).getTime()
-
-      if (importedTime > existingTime) {
-        merged[id] = importedTechnique
-      }
-      // If existing is newer, keep it (no action needed)
+    } else if (readCreatedAt(importedTechnique) > readCreatedAt(merged[id])) {
+      merged[id] = importedTechnique
     }
   }
-
   return merged
 }
 
-type ViewMode = 'edit' | 'preview'
-type ScaleMode = 'scroll' | 'fit'
-
-const ASPECT_RATIO_KEY = 'phishmonger-aspect-ratio'
-const BASE_WIDTH = 1600
-
-const ASPECT_RATIOS: Record<AspectRatio, { width: number; height: number }> = {
-  '16:9': { width: BASE_WIDTH, height: Math.round(BASE_WIDTH * 9 / 16) },
-  '2:1': { width: BASE_WIDTH, height: Math.round(BASE_WIDTH * 1 / 2) },
-  '4:3': { width: BASE_WIDTH, height: Math.round(BASE_WIDTH * 3 / 4) },
-  '21:9': { width: BASE_WIDTH, height: Math.round(BASE_WIDTH * 9 / 21) }
-}
-
 function App() {
-  // Initialize schema version on app mount
   useEffect(() => {
-    initializeSchema();
-  }, []);
+    initializeSchema()
+  }, [])
 
-  // Monitor storage quota usage
+  const [storagePercent, setStoragePercent] = useState(0)
   useEffect(() => {
-    // Update storage percentage on LocalStorage changes
-    const updateStorage = () => {
-      setStoragePercent(getStoragePercentage());
-    };
-
-    // Initial check
-    updateStorage();
-
-    // Listen for storage events (changes in other tabs)
-    window.addEventListener('storage', updateStorage);
-    return () => window.removeEventListener('storage', updateStorage);
-  }, []);
+    const updateStorage = () => setStoragePercent(getStoragePercentage())
+    updateStorage()
+    window.addEventListener('storage', updateStorage)
+    return () => window.removeEventListener('storage', updateStorage)
+  }, [])
 
   const [inputMode, setInputMode] = useState<InputMode>(() => {
     const savedMode = localStorage.getItem(MODE_KEY) as InputMode | null
-    return savedMode || 'html'
+    return savedMode === 'richtext' ? 'richtext' : 'html'
   })
   const [htmlSource, setHtmlSource] = useState(() => {
     const saved = localStorage.getItem(STORAGE_KEY)
@@ -131,176 +102,68 @@ function App() {
     undo: undoAnnotations,
     redo: redoAnnotations,
     canUndo: canUndoAnnotations,
-    canRedo: canRedoAnnotations
+    canRedo: canRedoAnnotations,
   } = useUndoRedo<Record<string, Annotation>>(loadAnnotations())
-  const [scoring, setScoring] = useState<ScoringData>(() => {
-    return loadScoring()
-  })
-  const [metadata, setMetadata] = useState<ProjectMetadata>(() => {
-    return loadPhishMetadata()
-  })
-  const [storagePercent, setStoragePercent] = useState<number>(0)
+  const [scoring, setScoring] = useState<ScoringData>(() => loadScoring())
+  const [metadata, setMetadata] = useState<ProjectMetadata>(() => loadPhishMetadata())
 
-  // Custom techniques management
   const { customTechniques } = useCustomTechniques()
   const { campaigns, addCampaign, updateCampaign, deleteCampaign, updatePhishInCampaign } = useCampaigns()
-  const [showCampaignManager, setShowCampaignManager] = useState(() => {
-    // Campaigns-first workflow: new users see campaigns list
-    // Existing users with data stay in editor for backward compatibility
-    const hasData = hasExistingPhishData();
-    return !hasData; // Show campaigns for new users, editor for existing users
-  })
+
+  const [view, setView] = useState<WorkspaceView>('editor')
+  const [selectedLureId, setSelectedLureId] = useState<string | null>(null)
   const [editingCampaign, setEditingCampaign] = useState<Campaign | undefined>(undefined)
-  const [showCampaignCarousel, setShowCampaignCarousel] = useState(false)
   const [carouselCampaign, setCarouselCampaign] = useState<Campaign | undefined>(undefined)
-  const [editingCampaignPhish, setEditingCampaignPhish] = useState<{campaignId: string, phishId: string} | undefined>(undefined)
-  const [viewMode, setViewMode] = useState<ViewMode>('edit')
-  const [scaleMode, setScaleMode] = useState<ScaleMode>('fit')
+  const [editingCampaignPhish, setEditingCampaignPhish] = useState<{ campaignId: string; phishId: string } | undefined>(undefined)
+
   const [layoutTemplate, setLayoutTemplate] = useState<LayoutTemplate>(() => {
-    const savedTemplate = localStorage.getItem(LAYOUT_TEMPLATE_KEY) as LayoutTemplate | null
-    return savedTemplate || 'balanced'
+    const saved = localStorage.getItem(LAYOUT_TEMPLATE_KEY) as LayoutTemplate | null
+    return saved || 'balanced'
   })
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>(() => {
-    const savedRatio = localStorage.getItem(ASPECT_RATIO_KEY) as AspectRatio | null
-    return savedRatio || '16:9'
+    const saved = localStorage.getItem(ASPECT_RATIO_KEY) as AspectRatio | null
+    return saved || '16:9'
   })
-
-  const handleAspectRatioChange = (ratio: AspectRatio) => {
-    setAspectRatio(ratio)
-    localStorage.setItem(ASPECT_RATIO_KEY, ratio)
-  }
-
-  const currentDimensions = ASPECT_RATIOS[aspectRatio]
-  
-  // Calculate scale factor based on slide height vs default (900px)
-  const aspectScaleFactor = currentDimensions.height / 900
   const [showTags, setShowTags] = useState(() => {
-    const savedShowTags = localStorage.getItem(SHOW_TAGS_KEY)
-    return savedShowTags === null ? true : savedShowTags === 'true'
+    const saved = localStorage.getItem(SHOW_TAGS_KEY)
+    return saved === null ? true : saved === 'true'
   })
   const [showBadge, setShowBadge] = useState(() => {
-    const savedShowBadge = localStorage.getItem(SHOW_BADGE_KEY)
-    return savedShowBadge === null ? true : savedShowBadge === 'true'
+    const saved = localStorage.getItem(SHOW_BADGE_KEY)
+    return saved === null ? true : saved === 'true'
   })
-  const [arrowStyle, setArrowStyle] = useState(() => {
-    const savedStyle = localStorage.getItem(ARROW_STYLE_KEY)
-    return savedStyle || 'classic'
-  })
-  const [focusedColumn, setFocusedColumn] = useState<ColumnID | null>(() => loadFocusedColumn())
-  const [collapsedColumns, setCollapsedColumns] = useState<Set<ColumnID>>(() => {
-    try {
-      const saved = loadCollapsedColumns();
-      return saved || new Set<ColumnID>();
-    } catch (error) {
-      console.error('Failed to load collapsed columns:', error);
-      return new Set<ColumnID>();
-    }
-  })
+  const [arrowStyle, setArrowStyle] = useState(() => localStorage.getItem(ARROW_STYLE_KEY) || 'classic')
+
+  const [showSettings, setShowSettings] = useState(false)
   const [showShortcutHelp, setShowShortcutHelp] = useState(false)
   const [showTechniqueLibrary, setShowTechniqueLibrary] = useState(false)
   const [showPhishImportModal, setShowPhishImportModal] = useState(false)
   const [showCampaignImportModal, setShowCampaignImportModal] = useState(false)
-  const slideWrapperRef = useRef<HTMLDivElement>(null)
 
-  // Column focus toggle function (defined early for useHotkeys hooks)
-  const toggleColumnFocus = useCallback((columnId: ColumnID) => {
-    setFocusedColumn(prev => {
-      if (prev === columnId) {
-        return null // Reset to normal view
-      }
-      return columnId // Focus this column
-    })
-  }, [])
 
-  // Column collapsed toggle function
-  const toggleColumnCollapsed = (columnId: ColumnID) => {
-    setCollapsedColumns(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(columnId)) {
-        newSet.delete(columnId); // Expand from collapsed
-      } else {
-        newSet.add(columnId); // Collapse
-      }
-      saveCollapsedColumns(newSet);
-      return newSet;
-    });
-  }
+  /* ---- persistence ---- */
+  useEffect(() => { localStorage.setItem(STORAGE_KEY, htmlSource) }, [htmlSource])
+  useEffect(() => { localStorage.setItem(MODE_KEY, inputMode) }, [inputMode])
+  useEffect(() => { localStorage.setItem(ARROW_STYLE_KEY, arrowStyle) }, [arrowStyle])
+  useEffect(() => { localStorage.setItem(LAYOUT_TEMPLATE_KEY, layoutTemplate) }, [layoutTemplate])
+  useEffect(() => { localStorage.setItem(ASPECT_RATIO_KEY, aspectRatio) }, [aspectRatio])
+  useEffect(() => { localStorage.setItem(SHOW_TAGS_KEY, String(showTags)) }, [showTags])
+  useEffect(() => { localStorage.setItem(SHOW_BADGE_KEY, String(showBadge)) }, [showBadge])
+  useEffect(() => { saveAnnotations(annotations) }, [annotations])
+  useEffect(() => { saveScoring(scoring) }, [scoring])
+  useEffect(() => { savePhishMetadata(metadata) }, [metadata])
 
-  // Save to LocalStorage whenever htmlSource changes
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, htmlSource)
-  }, [htmlSource])
-
-  // Save input mode preference
-  useEffect(() => {
-    localStorage.setItem(MODE_KEY, inputMode)
-  }, [inputMode])
-
-  // Save arrow style preference
-  useEffect(() => {
-    localStorage.setItem(ARROW_STYLE_KEY, arrowStyle)
-  }, [arrowStyle])
-
-  // Save layout template preference
-  useEffect(() => {
-    localStorage.setItem(LAYOUT_TEMPLATE_KEY, layoutTemplate)
-  }, [layoutTemplate])
-
-  // Save show tags preference
-  useEffect(() => {
-    localStorage.setItem(SHOW_TAGS_KEY, showTags.toString())
-  }, [showTags])
-
-  // Save show badge preference
-  useEffect(() => {
-    localStorage.setItem(SHOW_BADGE_KEY, showBadge.toString())
-  }, [showBadge])
-
-  // Persist focused column state
-  useEffect(() => {
-    saveFocusedColumn(focusedColumn)
-  }, [focusedColumn])
-
-  // Persist collapsed columns state
-  useEffect(() => {
-    saveCollapsedColumns(collapsedColumns);
-  }, [collapsedColumns]);
-
-  // Save annotations to LocalStorage
-  useEffect(() => {
-    saveAnnotations(annotations)
-  }, [annotations])
-
-  // Save scoring to LocalStorage
-  useEffect(() => {
-    saveScoring(scoring)
-  }, [scoring])
-
-  // Save metadata to LocalStorage
-  useEffect(() => {
-    savePhishMetadata(metadata)
-  }, [metadata])
-
-  // Build currentPhish Phish object from App state for campaign integration
+  /* ---- current phish for campaign integration ---- */
   const currentPhish = useMemo<Phish>(() => {
-    // Get or generate phish ID from localStorage
     let phishId = localStorage.getItem('phishmonger-phish-id')
     if (!phishId) {
       phishId = crypto.randomUUID()
       localStorage.setItem('phishmonger-phish-id', phishId)
     }
-
-    return {
-      id: phishId,
-      metadata,
-      htmlSource,
-      annotations,
-      scoring,
-      inputMode,
-    }
+    return { id: phishId, metadata, htmlSource, annotations, scoring, inputMode }
   }, [metadata, htmlSource, annotations, scoring, inputMode])
 
-  // Global keyboard shortcuts for undo/redo (disabled in form inputs)
+  /* ---- keyboard shortcuts ---- */
   useHotkeys('ctrl+z, cmd+z', (e) => {
     e.preventDefault()
     undoAnnotations()
@@ -311,113 +174,72 @@ function App() {
     redoAnnotations()
   }, { enableOnFormTags: false }, [redoAnnotations])
 
-  // Keyboard shortcut to open help modal (F1 = universal help key)
   useHotkeys('f1', (e) => {
     e.preventDefault()
     setShowShortcutHelp(true)
   }, { enableOnFormTags: true }, [])
 
-  // Keyboard shortcuts for column focus mode (keys 1-4)
-  // Note: enableOnFormTags: true allows shortcuts even in text inputs
-  useHotkeys('1', () => toggleColumnFocus('input'),
-    { enableOnFormTags: true }, [toggleColumnFocus])
-
-  useHotkeys('2', () => toggleColumnFocus('preview'),
-    { enableOnFormTags: true }, [toggleColumnFocus])
-
-  useHotkeys('3', () => toggleColumnFocus('lure-list'),
-    { enableOnFormTags: true }, [toggleColumnFocus])
-
-  useHotkeys('4', () => toggleColumnFocus('scoring'),
-    { enableOnFormTags: true }, [toggleColumnFocus])
-
-  // Calculate scale factor for "fit to screen" mode
-  useEffect(() => {
-    if (viewMode === 'preview' && scaleMode === 'fit') {
-      const updateScale = () => {
-        const container = document.querySelector('.slide-container') as HTMLElement
-        const slideWrapper = slideWrapperRef.current
-        if (container && slideWrapper) {
-          const containerWidth = container.clientWidth
-          const slideWidth = currentDimensions.width
-          const slideHeight = currentDimensions.height
-          const padding = 80 // Account for container padding
-
-          const availableWidth = containerWidth - padding
-          const availableHeight = window.innerHeight - 200 // Account for header and padding
-
-          const scaleX = availableWidth / slideWidth
-          const scaleY = availableHeight / slideHeight
-          const scale = Math.min(scaleX, scaleY, 1) // Don't scale up, only down
-
-          slideWrapper.style.setProperty('--scale-factor', scale.toString())
-        }
-      }
-
-      updateScale()
-      window.addEventListener('resize', updateScale)
-      return () => window.removeEventListener('resize', updateScale)
-    } else if (viewMode === 'preview' && scaleMode === 'scroll') {
-      // Ensure no scaling in scroll mode
-      if (slideWrapperRef.current) {
-        slideWrapperRef.current.style.setProperty('--scale-factor', '1')
-      }
-    }
-  }, [viewMode, scaleMode, currentDimensions])
-
+  /* ---- mutations ---- */
   const updateAnnotation = (lureId: string, updates: Partial<Annotation>) => {
-    setAnnotations(prev => ({
-      ...prev,
-      [lureId]: {
-        ...prev[lureId],
-        ...updates,
+    setAnnotations(prev => {
+      const existing = prev[lureId]
+      const base: Annotation = existing || {
         lureId,
-        updatedAt: new Date().toISOString()
+        explanation: '',
+        createdAt: new Date().toISOString(),
       }
-    }))
+      return {
+        ...prev,
+        [lureId]: {
+          ...base,
+          ...updates,
+          lureId,
+        },
+      }
+    })
   }
 
   const updateScoring = (updates: Partial<ScoringData>) => {
-    setScoring(prev => ({
-      ...prev,
-      ...updates
-    }))
+    setScoring(prev => ({ ...prev, ...updates }))
   }
 
-  const handleMarkLure = (updatedHtml: string) => {
+  const handleUpdateMetadata = (updates: Partial<ProjectMetadata>) => {
+    setMetadata(prev => ({ ...prev, ...updates }))
+  }
+
+  const handleSelectLure = useCallback((lureId: string | null) => {
+    setSelectedLureId(lureId)
+  }, [])
+
+  const handleMarkLure = (updatedHtml: string, newLureId?: string) => {
+    // Seed an empty annotation so the new lure is numbered and editable immediately.
+    if (newLureId) {
+      setAnnotations(prev => {
+        if (prev[newLureId]) return prev
+        return {
+          ...prev,
+          [newLureId]: { lureId: newLureId, explanation: '', createdAt: new Date().toISOString() },
+        }
+      })
+    }
     setHtmlSource(updatedHtml)
   }
 
   const handleRemoveLure = (lureId: string) => {
-    // Remove all spans with matching data-lure-id from HTML source
     const parser = new DOMParser()
     const doc = parser.parseFromString(htmlSource, 'text/html')
-    const lureElements = doc.querySelectorAll(`[data-lure-id="${lureId}"]`)
-
-    lureElements.forEach((el) => {
+    doc.querySelectorAll(`[data-lure-id="${lureId}"]`).forEach(el => {
       const parent = el.parentNode
-      if (parent) {
-        while (el.firstChild) {
-          parent.insertBefore(el.firstChild, el)
-        }
-        parent.removeChild(el)
-      }
+      if (!parent) return
+      while (el.firstChild) parent.insertBefore(el.firstChild, el)
+      parent.removeChild(el)
     })
-
     setHtmlSource(doc.body.innerHTML)
-
-    // Remove annotation
     setAnnotations(prev => {
-      const { [lureId]: removed, ...rest } = prev
+      const { [lureId]: _removed, ...rest } = prev
       return rest
     })
-  }
-
-  const handleUpdateMetadata = (updates: Partial<ProjectMetadata>) => {
-    setMetadata(prev => ({
-      ...prev,
-      ...updates
-    }))
+    if (selectedLureId === lureId) setSelectedLureId(null)
   }
 
   const handleExportJSON = () => {
@@ -432,18 +254,11 @@ function App() {
     setAnnotations(project.annotations)
     setScoring(project.scoring)
     setInputMode(project.inputMode)
-
-    // Merge custom techniques from imported project
+    setSelectedLureId(null)
     if (project.customTechniques) {
-      const mergedTechniques = mergeCustomTechniques(customTechniques, project.customTechniques)
-
-      // Save merged techniques to LocalStorage directly
-      // The useCustomTechniques hook will pick up the changes on its next render cycle
+      const merged = mergeCustomTechniques(customTechniques, project.customTechniques)
       try {
-        localStorage.setItem('phishmonger-custom-techniques', JSON.stringify(mergedTechniques))
-
-        // Force the hook to reload by triggering a storage event
-        // This causes useCustomTechniques' useEffect to run and load the merged data
+        localStorage.setItem('phishmonger-custom-techniques', JSON.stringify(merged))
         window.dispatchEvent(new Event('storage'))
       } catch (error) {
         console.error('Failed to merge custom techniques from imported project:', error)
@@ -456,420 +271,312 @@ function App() {
     setShowPhishImportModal(false)
   }
 
-  const handleCampaignImport = async (campaignData: { name: string; description: string; campaignPhishes: any[] }) => {
+  const handleCampaignImport = async (campaignData: { name: string; description: string; campaignPhishes: CampaignPhish[] }) => {
     await addCampaign(campaignData)
   }
 
-  const handleEditCampaign = (campaign: Campaign) => {
-    setEditingCampaign(campaign)
-    setShowCampaignManager(false) // Close list, open editor
+  const handleLoadSample = async () => {
+    const existing = campaigns.find(c =>
+      c.name === SAMPLE_CAMPAIGN.name || c.name.includes('Sample Campaign') || c.name.includes('Demo')
+    )
+    if (existing) {
+      window.alert('Sample campaign already loaded. Edit the existing one or delete it first.')
+      return
+    }
+    await addCampaign({
+      name: SAMPLE_CAMPAIGN.name,
+      description: SAMPLE_CAMPAIGN.description,
+      campaignPhishes: SAMPLE_CAMPAIGN.campaignPhishes,
+    })
+    setShowSettings(false)
+    setView('campaigns')
   }
 
-  const handleCloseEditor = () => {
-    setEditingCampaign(undefined)
-    setShowCampaignManager(true) // Return to campaign list
+  const handleNewPhish = () => {
+    setHtmlSource('<p>Start typing your phishing email here...</p>')
+    setAnnotations({})
+    setScoring({ visualCues: 0, languageCues: 0, premiseAlignment: 3 })
+    setMetadata({ title: 'Untitled Phish', author: '', createdAt: new Date().toISOString(), fontFamily: DEFAULT_EMAIL_FONT })
+    setSelectedLureId(null)
+    setEditingCampaignPhish(undefined)
+    localStorage.setItem('phishmonger-phish-id', crypto.randomUUID())
+    setView('editor')
   }
+
+  const handleEditCampaign = (campaign: Campaign) => setEditingCampaign(campaign)
+  const handleCloseCampaignEditor = () => setEditingCampaign(undefined)
 
   const handleSaveCampaign = async (campaignId: string, updates: Partial<Omit<Campaign, 'id' | 'createdAt'>>) => {
     await updateCampaign(campaignId, updates)
     setEditingCampaign(undefined)
-    setShowCampaignManager(true) // Return to campaign list after save
   }
 
   const handleEditPhish = (campaignId: string, phish: CampaignPhish) => {
-    // Load phish data into main editor state
     setHtmlSource(phish.htmlSource)
     setAnnotations(phish.annotations)
     setMetadata({
       title: phish.metadata?.title || 'Untitled Phish',
       author: phish.metadata?.author || '',
       createdAt: phish.metadata?.createdAt || new Date().toISOString(),
+      fontFamily: phish.metadata?.fontFamily,
     })
-    if (phish.scoring) {
-      setScoring(phish.scoring)
-    }
-
-    // Store phish ID for consistent identity
+    if (phish.scoring) setScoring(phish.scoring)
     localStorage.setItem('phishmonger-phish-id', phish.id)
-
-    // Track which campaign phish is being edited for save-to-campaign workflow
     setEditingCampaignPhish({ campaignId, phishId: phish.id })
-
-    // Close campaign editor and return to main editor
     setEditingCampaign(undefined)
-    setShowCampaignManager(false)
+    setView('editor')
   }
 
   const handleSaveToCampaign = async () => {
     if (!editingCampaignPhish) return
-
     const { campaignId, phishId } = editingCampaignPhish
-
-    console.log('🐛 [SaveToCampaign] Starting save:', { campaignId, phishId })
-
-    // Build updated phish from current editor state
-    const updatedPhish: Partial<CampaignPhish> = {
+    await updatePhishInCampaign(campaignId, phishId, {
       htmlSource,
       annotations,
       metadata: {
         title: metadata.title,
         author: metadata.author,
         createdAt: metadata.createdAt,
+        fontFamily: metadata.fontFamily,
       },
       scoring,
       inputMode,
-    }
-
-    console.log('🐛 [SaveToCampaign] Updated phish data:', updatedPhish)
-
-    // Update phish within campaign using dedicated hook function
-    await updatePhishInCampaign(campaignId, phishId, updatedPhish)
-
-    console.log('🐛 [SaveToCampaign] Called updatePhishInCampaign')
-
-    // Clear editing state
+    })
     setEditingCampaignPhish(undefined)
-
-    // Show success feedback
-    alert('Saved to campaign!')
+    window.alert('Saved to campaign!')
   }
 
-  const handleViewCarousel = (campaign: Campaign) => {
-    setCarouselCampaign(campaign)
-    setShowCampaignCarousel(true)
-    setShowCampaignManager(false) // Close campaign list when opening carousel
-  }
-
-  const handleCloseCarousel = () => {
-    setShowCampaignCarousel(false)
-    setCarouselCampaign(undefined)
-  }
-
-  if (viewMode === 'preview') {
-    return (
-      <div className="app app-preview-mode">
-        {isStorageNearQuota() && (
-          <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-amber-900 text-sm">
-            <strong>Storage Warning:</strong> Using {storagePercent.toFixed(0)}% of available storage.
-            Delete old campaigns or export data to free up space.
-          </div>
-        )}
-        <header className="app-header">
-          <h1>Phish Monger - Preview Mode</h1>
-          <div className="header-actions">
-            <div className="scale-toggle">
-              <button
-                className={scaleMode === 'fit' ? 'active' : ''}
-                onClick={() => setScaleMode('fit')}
-                type="button"
-              >
-                Scale to Fit
-              </button>
-              <button
-                className={scaleMode === 'scroll' ? 'active' : ''}
-                onClick={() => setScaleMode('scroll')}
-                type="button"
-              >
-                Full Width
-              </button>
-            </div>
-            <AspectRatioSelector
-              currentRatio={aspectRatio}
-              onRatioChange={handleAspectRatioChange}
-            />
-            <LayoutTemplateSelector
-              currentTemplate={layoutTemplate}
-              onTemplateChange={setLayoutTemplate}
-            />
-            <VisibilityToggles
-              showTags={showTags}
-              onTagsToggle={setShowTags}
-              showNistBadge={showBadge}
-              onNistBadgeToggle={setShowBadge}
-            />
-            <ArrowStyleSelector
-              currentStyle={arrowStyle}
-              onStyleChange={setArrowStyle}
-            />
-            <button
-              onClick={() => setViewMode('edit')}
-              className="back-to-edit-button"
-              type="button"
-            >
-              Back to Edit
-            </button>
-            <ExportButton
-              slideWrapperRef={slideWrapperRef}
-              projectTitle="phish-analysis"
-            />
-          </div>
-        </header>
-        <main className="app-main app-main-preview">
-          <div className={`slide-container scale-mode-${scaleMode}`}>
-            <SlideWrapper
-              ref={slideWrapperRef}
-              annotations={annotations}
-              scoring={scoring}
-              showBadge={showBadge}
-              layoutTemplate={layoutTemplate}
-              dimensions={currentDimensions}
-              aspectScaleFactor={aspectScaleFactor}
-            >
-              <EmailColumn htmlSource={htmlSource} annotations={annotations} arrowStyle={arrowStyle} />
-              <AnnotationColumn
-                annotations={annotations}
-                arrowStyle={arrowStyle}
-                showTags={showTags}
-              />
-            </SlideWrapper>
-          </div>
-        </main>
-      </div>
-    )
-  }
-
-  // Column header component with expand button
-  const ColumnHeader = ({ title, columnId, onToggle, onMinimize, isCollapsed }: {
-    title: string
-    columnId: ColumnID
-    onToggle: () => void
-    onMinimize: () => void
-    isCollapsed: boolean
-  }) => (
-    <div className="column-header">
-      <span className="column-header-title">{title}</span>
-      <div className="column-header-actions">
-        <button
-          className="minimize-column-btn"
-          onClick={onMinimize}
-          title={isCollapsed ? "Expand" : "Minimize"}
-          type="button"
-        >
-          {isCollapsed ? '↑' : '↓'}
-        </button>
-        <button
-          className="expand-column-btn"
-          onClick={onToggle}
-          title={focusedColumn === columnId ? "Reset to normal view" : "Expand to full width"}
-          type="button"
-        >
-          {focusedColumn === columnId ? '−' : '+'}
-        </button>
-      </div>
-    </div>
-  )
+  const annotationCount = getOrderedAnnotationIds(annotations).length
 
   return (
     <div className="app">
       {isStorageNearQuota() && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-amber-900 text-sm">
-          <strong>Storage Warning:</strong> Using {storagePercent.toFixed(0)}% of available storage.
+        <div className="storage-warning">
+          <strong>Storage warning:</strong> using {storagePercent.toFixed(0)}% of available storage.
           Delete old campaigns or export data to free up space.
         </div>
       )}
-      <header className="app-header">
-        <div className="header-top">
-          <h1>
-            Phish Monger
-            {editingCampaignPhish && (
-              <span style={{
-                fontSize: '14px',
-                marginLeft: '16px',
-                color: '#28a745',
-                fontWeight: 'normal',
-              }}>
-                Editing Campaign Phish
-              </span>
-            )}
-          </h1>
-           <ProjectSettings
-             metadata={metadata}
-             onUpdate={handleUpdateMetadata}
-             onExport={handleExportJSON}
-             onImportClick={() => setShowPhishImportModal(true)}
-             onOpenTechniqueLibrary={() => setShowTechniqueLibrary(true)}
-           />
-        </div>
-        <p>Phishing Email Annotation Tool</p>
-        <div className="header-actions">
+      <header className="appbar">
+        <div className="brand"><span className="brand-mark" />PhishMonger</div>
+        <div className="appbar-divider" />
+        {view !== 'campaigns' ? (
+          <div className="doc-title">
+            <input
+              value={metadata.title}
+              onChange={e => handleUpdateMetadata({ title: e.target.value })}
+              aria-label="Phish title"
+              placeholder="Untitled Phish"
+            />
+          </div>
+        ) : (
+          <div />
+        )}
+        {editingCampaignPhish && (
+          <span className="context-badge">Editing campaign phish</span>
+        )}
+        <nav className="segmented" aria-label="Workspace view">
           <button
-            onClick={undoAnnotations}
-            disabled={!canUndoAnnotations}
-            title="Undo annotation edits (Ctrl+Z / Cmd+Z)"
             type="button"
-          >
-            Undo Annotation
-          </button>
+            className={view === 'editor' ? 'active' : ''}
+            aria-pressed={view === 'editor'}
+            onClick={() => setView('editor')}
+          >Editor</button>
           <button
-            onClick={redoAnnotations}
-            disabled={!canRedoAnnotations}
-            title="Redo annotation edits (Ctrl+Shift+Z / Ctrl+Y)"
             type="button"
-          >
-            Redo Annotation
-          </button>
+            className={view === 'slide' ? 'active' : ''}
+            aria-pressed={view === 'slide'}
+            onClick={() => setView('slide')}
+            disabled={annotationCount === 0}
+            title={annotationCount === 0 ? 'Add an annotation first' : 'Open slide preview'}
+          >Slide preview</button>
+          <button
+            type="button"
+            className={view === 'campaigns' ? 'active' : ''}
+            aria-pressed={view === 'campaigns'}
+            onClick={() => setView('campaigns')}
+          >Campaigns</button>
+        </nav>
+        <div className="appbar-right">
           {editingCampaignPhish && (
-            <button
-              onClick={handleSaveToCampaign}
-              style={{
-                backgroundColor: '#28a745',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-                padding: '8px 16px',
-                cursor: 'pointer',
-                fontWeight: 'bold',
-              }}
-              type="button"
-            >
-              Save to Campaign
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleSaveToCampaign}>
+              Save to campaign
             </button>
           )}
           <button
-            onClick={() => setShowCampaignManager(true)}
             type="button"
+            className="icon-btn"
+            title="Undo annotation edits (⌘Z)"
+            aria-label="Undo annotation edits"
+            onClick={undoAnnotations}
+            disabled={!canUndoAnnotations}
           >
-            Campaigns
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a5 5 0 1 1 9.5 1.5" /><path d="M3 3v4h4" /></svg>
           </button>
           <button
-            onClick={() => setViewMode('preview')}
-            className="preview-mode-button"
             type="button"
-            disabled={Object.keys(annotations).length === 0}
+            className="icon-btn"
+            title="Redo annotation edits (⇧⌘Z)"
+            aria-label="Redo annotation edits"
+            onClick={redoAnnotations}
+            disabled={!canRedoAnnotations}
           >
-            Preview Mode
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M13 7a5 5 0 1 0-9.5 1.5" /><path d="M13 3v4H9" /></svg>
           </button>
           <button
+            type="button"
+            className="icon-btn"
+            title="Phish settings"
+            aria-label="Phish settings"
+            onClick={() => setShowSettings(true)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="2.2" /><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M12.4 3.6 11 5M5 11 3.6 12.4" /></svg>
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            title="Keyboard shortcuts (F1)"
+            aria-label="Keyboard shortcuts"
             onClick={() => setShowShortcutHelp(true)}
-            className="help-shortcuts-button"
-            title="Press F1 for keyboard shortcuts"
-            type="button"
           >
-            ?
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="8" cy="8" r="6.5" /><path d="M6.2 6.2v-1.1a1.8 1.8 0 0 1 3.4-.7M6.5 8.3c0 1.2.8 1.9 1.7 1.9.8 0 1.3-.4 1.3-1 0-1.1-2.9-.5-2.9-2 0-.6.5-1.1 1.3-1.1.6 0 1.1.2 1.5.6" /></svg>
           </button>
         </div>
       </header>
-      <main className="app-main" data-focus-column={focusedColumn || undefined}>
-        <div className={`input-column ${collapsedColumns.has('input') ? 'column-collapsed' : ''}`} data-collapsed={collapsedColumns.has('input') ? 'true' : 'false'}>
-          <ColumnHeader
-            title="Email Input"
-            columnId="input"
-            onToggle={() => toggleColumnFocus('input')}
-            onMinimize={() => toggleColumnCollapsed('input')}
-            isCollapsed={collapsedColumns.has('input')}
-          />
-          <div className="mode-toggle">
-            <label className="mode-toggle-label">
-              <input
-                type="radio"
-                name="inputMode"
-                value="html"
-                checked={inputMode === 'html'}
-                onChange={(e) => setInputMode(e.target.value as InputMode)}
-              />
-              <span>HTML Input</span>
-            </label>
-            <label className="mode-toggle-label">
-              <input
-                type="radio"
-                name="inputMode"
-                value="richtext"
-                checked={inputMode === 'richtext'}
-                onChange={(e) => setInputMode(e.target.value as InputMode)}
-              />
-              <span>Rich Text</span>
-            </label>
-          </div>
-          {inputMode === 'html' ? (
-            <HTMLInput
-              value={htmlSource}
-              onChange={setHtmlSource}
+
+      <section id="view-editor" className={`view ${view === 'editor' ? 'active' : ''}`}>
+        <div className="workspace">
+          <aside className="source-panel">
+            <div className="panel-head">
+              <div className="segmented" role="group" aria-label="Input mode">
+                <button
+                  type="button"
+                  className={inputMode === 'html' ? 'active' : ''}
+                  aria-pressed={inputMode === 'html'}
+                  onClick={() => setInputMode('html')}
+                >HTML</button>
+                <button
+                  type="button"
+                  className={inputMode === 'richtext' ? 'active' : ''}
+                  aria-pressed={inputMode === 'richtext'}
+                  onClick={() => setInputMode('richtext')}
+                >Rich text</button>
+              </div>
+              <span className="label-mono">Source</span>
+            </div>
+            {inputMode === 'html' ? (
+              <HTMLInput value={htmlSource} onChange={setHtmlSource} />
+            ) : (
+              <Editor content={htmlSource} onUpdate={setHtmlSource} />
+            )}
+            <div className="source-foot">
+              <span><span className="save-dot" />Saved locally</span>
+              <span>{htmlSource.length} chars</span>
+            </div>
+          </aside>
+
+          <main className="preview-pane">
+            <EmailPreview
+              htmlSource={htmlSource}
+              annotations={annotations}
+              selectedLureId={selectedLureId}
+              onSelectLure={handleSelectLure}
+              onUpdate={handleMarkLure}
+              fontFamily={metadata.fontFamily}
             />
-          ) : (
-            <Editor
-              content={htmlSource}
-              onUpdate={setHtmlSource}
+          </main>
+
+          <aside className="inspector">
+            <section className="insp-section">
+              <div className="insp-head">
+                <span className="label-mono">Email style</span>
+              </div>
+              <div className="field">
+                <label htmlFor="email-font-select">Email font</label>
+                <EmailFontPicker
+                  value={metadata.fontFamily}
+                  onChange={(fontId) => handleUpdateMetadata({ fontFamily: fontId })}
+                />
+                <div className="field-hint">Used in the preview, slides, and exports. Each phish keeps its own font.</div>
+              </div>
+            </section>
+            <LureInspector
+              htmlSource={htmlSource}
+              annotations={annotations}
+              selectedLureId={selectedLureId}
+              onSelectLure={handleSelectLure}
+              onUpdateAnnotation={updateAnnotation}
+              onRemoveLure={handleRemoveLure}
             />
-          )}
+            <NistScorePanel
+              scoring={scoring}
+              onUpdate={updateScoring}
+              showBadge={showBadge}
+              onBadgeToggle={setShowBadge}
+            />
+          </aside>
         </div>
-        <div className={`preview-column ${collapsedColumns.has('preview') ? 'column-collapsed' : ''}`} data-collapsed={collapsedColumns.has('preview') ? 'true' : 'false'}>
-          <ColumnHeader
-            title="Preview"
-            columnId="preview"
-            onToggle={() => toggleColumnFocus('preview')}
-            onMinimize={() => toggleColumnCollapsed('preview')}
-            isCollapsed={collapsedColumns.has('preview')}
-          />
-          <Preview
+      </section>
+
+      <section id="view-slide" className={`view ${view === 'slide' ? 'active' : ''}`}>
+        {view === 'slide' && (
+          <SlidePreviewView
             htmlSource={htmlSource}
-            onUpdate={handleMarkLure}
-          />
-        </div>
-        <div className={`lure-list-column ${collapsedColumns.has('lure-list') ? 'column-collapsed' : ''}`} data-collapsed={collapsedColumns.has('lure-list') ? 'true' : 'false'}>
-          <ColumnHeader
-            title="Annotations"
-            columnId="lure-list"
-            onToggle={() => toggleColumnFocus('lure-list')}
-            onMinimize={() => toggleColumnCollapsed('lure-list')}
-            isCollapsed={collapsedColumns.has('lure-list')}
-          />
-          <LureList
-            htmlSource={htmlSource}
-            onRemoveLure={handleRemoveLure}
             annotations={annotations}
-            onUpdateAnnotation={updateAnnotation}
-          />
-        </div>
-        <div className={`scoring-column ${collapsedColumns.has('scoring') ? 'column-collapsed' : ''}`} data-collapsed={collapsedColumns.has('scoring') ? 'true' : 'false'}>
-          <ColumnHeader
-            title="Scoring"
-            columnId="scoring"
-            onToggle={() => toggleColumnFocus('scoring')}
-            onMinimize={() => toggleColumnCollapsed('scoring')}
-            isCollapsed={collapsedColumns.has('scoring')}
-          />
-          <ScoringPanel
             scoring={scoring}
-            onUpdate={updateScoring}
+            fontFamily={metadata.fontFamily}
+            projectTitle={metadata.title}
+            aspectRatio={aspectRatio}
+            onAspectRatioChange={setAspectRatio}
+            layoutTemplate={layoutTemplate}
+            onLayoutTemplateChange={setLayoutTemplate}
+            arrowStyle={arrowStyle}
+            onArrowStyleChange={setArrowStyle}
+            showTags={showTags}
+            onShowTagsChange={setShowTags}
             showBadge={showBadge}
-            onBadgeToggle={setShowBadge}
+            onShowBadgeChange={setShowBadge}
           />
-        </div>
-      </main>
-      <KeyboardShortcutHelp
-        isOpen={showShortcutHelp}
-        onClose={() => setShowShortcutHelp(false)}
-      />
-      {showTechniqueLibrary && (
-        <TechniqueLibrary
-          onClose={() => setShowTechniqueLibrary(false)}
-        />
-      )}
-      {showCampaignManager && (
+        )}
+      </section>
+
+      <section id="view-campaigns" className={`view ${view === 'campaigns' ? 'active' : ''}`}>
         <CampaignManager
-          isOpen={showCampaignManager}
-          onClose={() => setShowCampaignManager(false)}
           onEditCampaign={handleEditCampaign}
-          onCarousel={handleViewCarousel}
+          onNewPhish={handleNewPhish}
+          onCarousel={(campaign) => setCarouselCampaign(campaign)}
           onImportClick={() => setShowCampaignImportModal(true)}
           campaigns={campaigns}
           addCampaign={addCampaign}
           deleteCampaign={deleteCampaign}
         />
-      )}
+      </section>
+
+      <KeyboardShortcutHelp isOpen={showShortcutHelp} onClose={() => setShowShortcutHelp(false)} />
+      <ProjectSettingsModal
+        isOpen={showSettings}
+        onClose={() => setShowSettings(false)}
+        metadata={metadata}
+        inputMode={inputMode}
+        onMetadataUpdate={handleUpdateMetadata}
+        onExportJSON={handleExportJSON}
+        onImportClick={() => { setShowSettings(false); setShowPhishImportModal(true) }}
+        onOpenTechniqueLibrary={() => { setShowSettings(false); setShowTechniqueLibrary(true) }}
+        onLoadSample={handleLoadSample}
+      />
+      {showTechniqueLibrary && <TechniqueLibrary onClose={() => setShowTechniqueLibrary(false)} />}
       {editingCampaign && (
         <CampaignEditor
           campaign={editingCampaign}
-          onClose={handleCloseEditor}
+          onClose={handleCloseCampaignEditor}
           onSave={handleSaveCampaign}
           currentProject={currentPhish}
           onEditPhish={handleEditPhish}
         />
       )}
-      {showCampaignCarousel && carouselCampaign && (
+      {carouselCampaign && (
         <CampaignCarouselModal
-          isOpen={showCampaignCarousel}
-          onClose={handleCloseCarousel}
+          isOpen
+          onClose={() => setCarouselCampaign(undefined)}
           campaign={carouselCampaign}
         />
       )}

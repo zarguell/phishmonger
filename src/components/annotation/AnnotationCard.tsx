@@ -1,25 +1,15 @@
 import type { Annotation } from '../../types/annotations'
+import techniques from '../../data/techniques.json' with { type: 'json' }
 import persuasionPrinciples from '../../data/persuasion.json' with { type: 'json' }
-import styles from '../../styles/arrows.module.css'
 import { useCustomTechniques } from '../../hooks/useCustomTechniques'
 import { useMemo } from 'react'
-import techniques from '../../data/techniques.json' with { type: 'json' }
+import type { Technique } from '../../types/annotations'
 
 interface AnnotationCardProps {
   annotation: Annotation
   annotationNumber?: number
   arrowStyle?: string
   showTags?: boolean
-}
-
-function getTechniqueName(id: string, allTechniques: any[]): string {
-  const technique = allTechniques.find((t: any) => t.id === id)
-  return technique ? `${id} - ${technique.name}` : `(Unknown Technique)`
-}
-
-function getPersuasionName(id: string): string {
-  const principle = persuasionPrinciples.find((p: any) => p.id === id)
-  return principle?.name || id
 }
 
 export function AnnotationCard({
@@ -29,43 +19,40 @@ export function AnnotationCard({
   showTags = true,
 }: AnnotationCardProps) {
   const { getAllTechniques } = useCustomTechniques()
+  const allTechniques = useMemo(() => getAllTechniques(techniques as Technique[]), [getAllTechniques])
 
-  // Get all techniques (built-in + custom)
-  const allTechniques = useMemo(() => {
-    return getAllTechniques(techniques)
-  }, [getAllTechniques])
+  const technique = annotation.techniqueId
+    ? allTechniques.find(t => t.id === annotation.techniqueId)
+    : undefined
+  const principle = annotation.persuasionPrincipleId
+    ? persuasionPrinciples.find((p: { id: string; name: string }) => p.id === annotation.persuasionPrincipleId)
+    : undefined
+
+  const techniqueLabel = annotation.techniqueId
+    ? technique
+      ? `${annotation.techniqueId} · ${technique.name}`
+      : annotation.techniqueId
+    : ''
+  const principleLabel = principle
+    ? `${annotation.persuasionPrincipleId} · ${principle.name}`
+    : annotation.persuasionPrincipleId || ''
 
   return (
-    <div
-      className="annotation-card"
-      data-card-id={annotation.lureId}
-    >
+    <div className="annotation-card" data-card-id={annotation.lureId}>
       {annotationNumber && (
-        <div className={`${styles.arrowBadge} ${styles[arrowStyle]}`}>
+        <div className={`arrow-badge arrow-${arrowStyle}`}>
           <span>{annotationNumber}</span>
         </div>
       )}
-      {annotation.title && (
-        <div className="annotation-title">
-          {annotation.title}
-        </div>
-      )}
-      {showTags && (
-        <div className="annotation-tags">
-          {annotation.techniqueId && (
-            <span className="mitre-tag">
-              ({getTechniqueName(annotation.techniqueId, allTechniques)})
-            </span>
-          )}
-          {annotation.persuasionPrincipleId && (
-            <span className="persuasion-tag">
-              (Persuasion: {getPersuasionName(annotation.persuasionPrincipleId)})
-            </span>
-          )}
-        </div>
-      )}
-      <div className="annotation-description">
-        {annotation.explanation}
+      <div>
+        {annotation.title && <div className="annotation-title">{annotation.title}</div>}
+        {showTags && (techniqueLabel || principleLabel) && (
+          <div className="annotation-tags">
+            {techniqueLabel && <span className="mitre-tag">{techniqueLabel}</span>}
+            {principleLabel && <span className="persuasion-tag">{principleLabel}</span>}
+          </div>
+        )}
+        <div className="annotation-description">{annotation.explanation}</div>
       </div>
     </div>
   )

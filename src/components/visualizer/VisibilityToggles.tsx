@@ -3,6 +3,7 @@ interface VisibilityTogglesProps {
   onTagsToggle: (show: boolean) => void
   showNistBadge: boolean
   onNistBadgeToggle: (show: boolean) => void
+  compact?: boolean
 }
 
 export function VisibilityToggles({
@@ -12,27 +13,23 @@ export function VisibilityToggles({
   onNistBadgeToggle,
 }: VisibilityTogglesProps) {
   return (
-    <div className="visibility-toggles">
-      <label htmlFor="show-tags-checkbox" className="toggle-label">
-        <input
-          id="show-tags-checkbox"
-          type="checkbox"
-          checked={showTags}
-          onChange={(e) => onTagsToggle(e.target.checked)}
-          className="toggle-checkbox"
-        />
-        <span className="toggle-text">Show Tags</span>
-      </label>
-      <label htmlFor="show-nist-badge-checkbox" className="toggle-label">
-        <input
-          id="show-nist-badge-checkbox"
-          type="checkbox"
-          checked={showNistBadge}
-          onChange={(e) => onNistBadgeToggle(e.target.checked)}
-          className="toggle-checkbox"
-        />
-        <span className="toggle-text">Show NIST Badge</span>
-      </label>
+    <div className="tool-options" role="group" aria-label="Slide content visibility">
+      <button
+        type="button"
+        className={showTags ? 'active' : ''}
+        aria-pressed={showTags}
+        onClick={() => onTagsToggle(!showTags)}
+      >
+        Tags
+      </button>
+      <button
+        type="button"
+        className={showNistBadge ? 'active' : ''}
+        aria-pressed={showNistBadge}
+        onClick={() => onNistBadgeToggle(!showNistBadge)}
+      >
+        Score badge
+      </button>
     </div>
   )
 }

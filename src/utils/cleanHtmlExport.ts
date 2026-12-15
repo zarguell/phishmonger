@@ -47,13 +47,17 @@ export function stripLureMarks(htmlString: string): string {
 /**
  * Strip annotation badge spans from email HTML
  * Removes: <span class="lure-badge" data-annotation-number="...">N</span>
- * These are added by EmailColumn for display, not in source htmlSource
+ * These are added by the preview and slide for display, not in source htmlSource.
+ * Digits must be deleted, not unwrapped into the email text.
  *
  * @param htmlString - HTML source with annotation badges
  * @returns HTML with annotation badges removed
  */
 export function stripAnnotationBadges(htmlString: string): string {
-  return unwrapElementsFromHTML(htmlString, '[data-annotation-number]')
+  const parser = new DOMParser()
+  const doc = parser.parseFromString(htmlString, 'text/html')
+  doc.querySelectorAll('[data-annotation-number]').forEach(el => el.remove())
+  return doc.body.innerHTML
 }
 
 /**
